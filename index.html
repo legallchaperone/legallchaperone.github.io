@@ -14,10 +14,13 @@
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
     <link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title="Wenxin Chen — Notes" href="/feed.xml" />
-    <link rel="stylesheet" href="/assets/site.css?v=c19b3608" />
+    <link rel="stylesheet" href="/assets/site.css?v=7e71ae2c" />
     <script>
       try {
-        document.documentElement.dataset.lang = localStorage.getItem("lang") === "zh" ? "zh" : "en";
+        // the reader's pick wins; until then the browser's first language decides (owner, 2026-11-29)
+        var l = localStorage.getItem("lang");
+        if (l !== "zh" && l !== "en") l = /^zh\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "zh" : "en";
+        document.documentElement.dataset.lang = l;
       } catch (e) {}
     </script>
   </head>

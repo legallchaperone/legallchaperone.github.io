@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- The editor holds a GitHub token, so it loads nothing from other sites and runs no inline script. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.github.com http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; form-action 'none'"
+    />
+    <title>Edit notes | Wenxin Chen</title>
+    <link rel="icon" href="/assets/img/favicon.png" type="image/png" />
+    <link rel="stylesheet" href="/assets/site.css?v=7e71ae2c" />
+  </head>
+  <!-- The notes editor (owner, 2026-11-29: a quick editor for notes, on the live site). It reads and commits
+       blog/posts/*.md and blog/posts.json through the GitHub API; the deploy rebuilds the pages. See assets/edit/editor.mjs. -->
+  <body class="ed" data-active="notes">
+    <header class="ed-bar">
+      <a class="ed-home" href="/notes/" title="All notes">cwx.world</a>
+      <select id="ed-note" aria-label="Note" disabled></select>
+      <button type="button" id="ed-new" disabled>New note</button>
+      <span class="ed-gap"></span>
+      <span id="ed-status" class="ed-status" role="status" aria-live="polite"></span>
+      <button type="button" id="ed-token">Token</button>
+      <button type="button" id="ed-save" class="ed-primary" disabled title="Save and publish (⌘S)">Save</button>
+    </header>
+
+    <main class="ed-main">
+      <section class="ed-left" aria-label="Editor">
+        <details class="ed-meta" id="ed-meta">
+          <summary>Details: title, date, description, draft</summary>
+          <div class="ed-grid">
+            <label>Title <input id="m-title" /></label>
+            <label>中文标题 <input id="m-title_zh" /></label>
+            <label>Date <input id="m-date" type="date" /></label>
+            <label class="ed-check"><input id="m-draft" type="checkbox" /> Draft: stays off the site</label>
+            <label class="ed-wide">Description <textarea id="m-description" rows="2"></textarea></label>
+            <label class="ed-wide">中文简介 <textarea id="m-description_zh" rows="2"></textarea></label>
+          </div>
+        </details>
+
+        <div class="ed-tools">
+          <span class="ed-tabs" role="tablist" aria-label="Language">
+            <button type="button" role="tab" data-lang="en" aria-selected="true">EN</button>
+            <button type="button" role="tab" data-lang="zh" aria-selected="false">中文</button>
+          </span>
+          <span class="ed-gap"></span>
+          <button type="button" data-insert="h2" title="Section heading">H2</button>
+          <button type="button" data-insert="bold" title="Bold (⌘B)"><b>B</b></button>
+          <button type="button" data-insert="italic" title="Italic (⌘I)"><i>I</i></button>
+          <button type="button" data-insert="link" title="Link (⌘K)">Link</button>
+          <button type="button" data-insert="math" title="Inline math">\( \)</button>
+          <button type="button" data-insert="display" title="Display math">$$</button>
+          <button type="button" data-insert="image" title="Image: also paste or drop one into the text">Image</button>
+          <input type="file" id="ed-file" accept="image/*" hidden />
+        </div>
+
+        <textarea
+          id="ed-text"
+          class="ed-text"
+          spellcheck="false"
+          aria-label="Markdown"
+          disabled
+          placeholder="Connect with a GitHub token to load the notes."
+        ></textarea>
+        <ul id="ed-problems" class="ed-problems" aria-live="polite"></ul>
+      </section>
+
+      <section class="ed-right" aria-label="Preview">
+        <iframe id="ed-preview" title="Preview"></iframe>
+      </section>
+    </main>
+
+    <button type="button" id="ed-flip" class="ed-flip">Preview</button>
+
+    <dialog id="ed-token-dlg" class="ed-dlg">
+      <form method="dialog">
+        <h2>Connect to GitHub</h2>
+        <p>
+          The editor saves through the GitHub API with a fine-grained personal access token that only you hold. Make one at
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener"
+            >github.com/settings/personal-access-tokens/new</a
+          >:
+        </p>
+        <ol>
+          <li>Repository access: <b>Only select repositories</b> → <code>legallchaperone.github.io</code>.</li>
+          <li>Permissions → Repository → <b>Contents: Read and write</b>. Add <b>Actions: Read-only</b> to see the deploy finish here.</li>
+          <li>Pick an expiry date, generate it, and paste it below.</li>
+        </ol>
+        <label>Token <input id="ed-token-in" type="password" autocomplete="off" spellcheck="false" /></label>
+        <label class="ed-check"
+          ><input id="ed-remember" type="checkbox" /> Remember on this device (otherwise it is forgotten when the tab closes)</label
+        >
+        <p class="ed-small">The token stays in this browser and is sent only to api.github.com.</p>
+        <div class="ed-row">
+          <button value="forget" id="ed-forget" type="submit">Forget token</button>
+          <span class="ed-gap"></span>
+          <button value="cancel" type="submit">Cancel</button>
+          <button value="ok" type="submit" class="ed-primary">Connect</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="ed-new-dlg" class="ed-dlg">
+      <form method="dialog">
+        <h2>New note</h2>
+        <label>Title <input id="n-title" required /></label>
+        <label>中文标题 <input id="n-title_zh" /></label>
+        <label
+          >Address <span class="ed-addr">/notes/<input id="n-slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required />/</span></label
+        >
+        <label>Date <input id="n-date" type="date" required /></label>
+        <p class="ed-small">It starts as a draft with an English and a Chinese file. Nothing is saved until you press Save.</p>
+        <div class="ed-row">
+          <span class="ed-gap"></span>
+          <button value="cancel" type="submit" formnovalidate>Cancel</button>
+          <button value="ok" type="submit" class="ed-primary">Create</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="ed-save-dlg" class="ed-dlg">
+      <form method="dialog">
+        <h2>Save and publish</h2>
+        <p id="ed-save-what" class="ed-small"></p>
+        <label>Commit message <input id="ed-msg" /></label>
+        <div class="ed-row">
+          <span class="ed-gap"></span>
+          <button value="cancel" type="submit">Cancel</button>
+          <button value="ok" type="submit" class="ed-primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/assets/edit/editor.mjs?v=11868c19"></script>
+  </body>
+</html>

@@ -1316,29 +1316,6 @@ body:is([data-active="notes"], [data-active="experiments"]) main .post-links a {
   color: var(--ink-2);
   margin: 18px 0 0;
 }
-.ar-authors {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 20px 0 0;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink);
-}
-.ar-authors .av {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--paper-2);
-  flex: none;
-}
-.ar-authors .av img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 /* Contents: a sticky bar under the title, replaced by a rail in the left margin on wide screens. */
 .ar-toc {
   position: sticky;
@@ -2629,5 +2606,271 @@ body:is([data-active="notes"], [data-active="experiments"]) main .post-links a {
   .ar-main h2,
   .ar-main h3 {
     break-after: avoid;
+  }
+}
+
+/* ---------- 9. The notes editor at /edit/ (owner, 2026-11-29: a quick editor for notes, on the live site) ----------
+   A bar on top, Markdown on the left, the page preview on the right; on a phone one pane at a time. */
+body.ed {
+  height: 100dvh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+}
+.ed button,
+.ed select,
+.ed input,
+.ed textarea {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+.ed button,
+.ed select {
+  padding: 5px 10px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--round);
+  cursor: pointer;
+}
+.ed button:disabled,
+.ed select:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ed button.ed-primary {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.ed :is(button, select, input, textarea):focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 1px;
+}
+.ed-gap {
+  flex: 1;
+}
+.ed-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.ed-home {
+  font-weight: var(--heavy);
+  color: var(--ink);
+  text-decoration: none;
+  margin-right: 4px;
+}
+.ed-bar select {
+  max-width: min(420px, 40vw);
+}
+.ed-status {
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: right;
+}
+.ed-status[data-kind="error"] {
+  color: #b3261e;
+}
+.ed-status[data-kind="ok"] {
+  color: #0d652d;
+}
+.ed-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.ed-left {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--rule);
+}
+.ed-right iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.ed-meta {
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+}
+.ed-meta summary {
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--ink-3);
+}
+.ed-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  padding: 0 12px 12px;
+}
+.ed label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.ed label.ed-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.ed-wide {
+  grid-column: 1 / -1;
+}
+.ed input:not([type="checkbox"]),
+.ed-grid textarea {
+  padding: 6px 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--round);
+  background: var(--paper);
+}
+.ed-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule-2);
+}
+.ed-tools button {
+  padding: 3px 9px;
+  font-size: 13px;
+}
+.ed-tabs {
+  display: inline-flex;
+}
+.ed-tabs button {
+  border-radius: 0;
+}
+.ed-tabs button + button {
+  margin-left: -1px;
+}
+.ed-tabs button:first-child {
+  border-radius: var(--round) 0 0 var(--round);
+}
+.ed-tabs button:last-child {
+  border-radius: 0 var(--round) var(--round) 0;
+}
+.ed-tabs button[aria-selected="true"] {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.ed-text {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  border: 0;
+  padding: 16px 18px 40vh;
+  font-family: var(--font-mono);
+  font-size: 14px !important;
+  line-height: 1.65;
+  tab-size: 2;
+  background: var(--paper);
+}
+.ed-text:focus {
+  outline: none;
+}
+.ed-problems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 30%;
+  overflow: auto;
+}
+.ed-problems li {
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #8c1d18;
+  background: #fce8e6;
+  border-top: 1px solid #f6c5c0;
+  white-space: pre-wrap;
+}
+.ed-flip {
+  display: none;
+}
+.ed-dlg {
+  width: min(560px, calc(100vw - 32px));
+  border: 1px solid var(--rule);
+  border-radius: var(--corner);
+  padding: 20px 22px;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.ed-dlg::backdrop {
+  background: rgba(32, 33, 36, 0.35);
+}
+.ed-dlg h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.ed-dlg form > * + * {
+  margin-top: 12px;
+}
+.ed-dlg p,
+.ed-dlg ol {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.ed-small {
+  font-size: 13px !important;
+  color: var(--ink-3);
+}
+.ed-row {
+  display: flex;
+  gap: 8px;
+}
+.ed-addr {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+}
+.ed-addr input {
+  flex: 1;
+}
+/* inside the preview frame: the article column without the page chrome */
+body.ed-preview .ar-page {
+  padding-top: 8px;
+}
+@media (max-width: 760px) {
+  .ed-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ed-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ed-right {
+    display: none;
+  }
+  body.ed-show-preview .ed-left {
+    display: none;
+  }
+  body.ed-show-preview .ed-right {
+    display: block;
+  }
+  .ed-flip {
+    display: block;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2;
+    box-shadow: var(--shadow);
+  }
+  .ed-bar {
+    flex-wrap: wrap;
+  }
+  .ed-home {
+    display: none;
   }
 }

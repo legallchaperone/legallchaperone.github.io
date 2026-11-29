@@ -48,6 +48,7 @@ jobs:
           cp -r blog _staging/blog
           cp -r notes _staging/notes
           cp -r experiments _staging/experiments
+          cp -r edit _staging/edit # the notes editor (owner, 2026-11-29)
           # only built pages ship: Markdown sources, run data, generator scripts and the spec stay in the repository
           rm -rf _staging/experiments/src _staging/experiments/data _staging/experiments/gen _staging/experiments/experiments.json _staging/experiments/SPEC.md
           cp -r phd _staging/phd

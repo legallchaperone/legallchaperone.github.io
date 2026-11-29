@@ -22,6 +22,12 @@ npm run dev
 
 Open `http://127.0.0.1:4700/`. Pages are rebuilt on every reload, so save the Markdown file and refresh. The preview also shows drafts; nothing is written to disk. A mistake in a manifest or in a formula shows up as a red error page that names the file. The preview restarts itself when a file in `tools/` changes.
 
+### Or edit in the browser
+
+`https://cwx.world/edit/` edits notes without a checkout: pick a note or press **New note**, write Markdown in English and 中文 (two tabs) beside the page's own preview, paste or drop images, and press **Save** (⌘S). A save is one commit on `main` with the changed Markdown files, `blog/posts.json` and any images (in `assets/img/posts/<slug>/`); the deploy rebuilds the site in about a minute, and the status line says when it is live. A new note starts as a draft. Save is refused while a formula does not parse or the two languages' headings do not line up, which are the checks the build makes. Unsaved text stays in the browser if the tab closes (owner, 2026-11-29: a quick editor for notes, on the live site).
+
+The editor needs a fine-grained personal access token that only you hold: this repository only, **Contents: Read and write**, and **Actions: Read-only** to see the deploy finish. It is kept for the tab, or on the device if you tick "remember". A remembered token sits in storage that every page on cwx.world can read, and the old viewer `blog/post.html` still loads scripts from cdn.jsdelivr.net, so leave "remember" off until that page is gone or pinned (agent, 2026-11-29). A save made in the browser leaves the committed `notes/*/index.html` behind until someone runs `npm run build`, so pull before working locally (agent, 2026-11-29). To try the editor against a stand-in API on your own machine, open `http://127.0.0.1:4700/edit/?api=http://127.0.0.1:<port>`.
+
 ## 2. Add a note
 
 **Create the Markdown file** in `blog/posts/`, for example `blog/posts/2026-12-01-flow-matching.md`. There is no front matter; start with the text. Each `##` heading becomes an entry in the contents list (a post with fewer than three gets no list).
@@ -153,6 +159,7 @@ To add a paper, copy an `<article class="pub-row">` block. Add `is-highlight` to
 | `tools/site.mjs`                                   | The generator: page shell, top bar, footer, lists, article template.      |
 | `assets/charts.mjs`                                | The chart drawing, shared by the build and the page.                      |
 | `assets/anim.mjs`, `assets/anim/`                  | Animated figures: the loader and kit, and one module per note.            |
+| `edit/`, `assets/edit/`, `tools/edit-entry.mjs`    | The notes editor; `assets/edit/preview.mjs` is built, never edited.       |
 | `tools/article.mjs`, `tools/charts.mjs`            | Bilingual assembly, experiment questions and record, charts.              |
 | `experiments/SPEC.md`                              | The rules every experiment page follows, and the data file formats.       |
 | `.claude/skills/writing-style/`                    | The prose rules agents load before writing.                               |
