@@ -6,7 +6,7 @@ $$
 (T_\#\mu)(B) := \mu(T^{-1}(B)), \qquad T^{-1}(B) = \{z : T(z) \in B\}
 $$
 
-In words: the probability that \(x\) lands in \(B\) equals the probability that \(z\) lands in the preimage of \(B\). The definition is the one in [Generative Models 1 §1](/notes/gans/#1-random-variable-push-forward).
+In words: the probability that \(x\) lands in \(B\) equals the probability that \(z\) lands in the preimage of \(B\) ([Generative Models 1 §1](/notes/gans/#1-random-variable-push-forward)).
 
 <figure class="viz anim" data-anim="normalizing-flows:pushforward"></figure>
 
@@ -35,11 +35,9 @@ $$
 \log p_\theta(x) = \log \mu(f_\theta^{-1}(x)) + \log\big|\det J_{f^{-1}}(x)\big|
 $$
 
-[§4 there](/notes/gans/#4-mle-min-kl) ends on "needs explicit \(p_\theta\); push-forward models only give samples". A flow fills that gap: it samples, and it also gives the density.
-
 ## 2. Compositions {#compositions}
 
-One \(f\) is not very expressive, so stack \(K\) of them. The push-forward of a composition acts layer by layer, which is \((f\circ \mathsf{X})_\#\mu = f_\#[\mathsf{X}_\#\mu]\) from [Generative Models 1 §2](/notes/gans/#2-function-distribution):
+One \(f\) is not very expressive, so stack \(K\) of them. The push-forward of a composition acts layer by layer ([Generative Models 1 §2](/notes/gans/#2-function-distribution)):
 
 $$
 (f_K \circ \cdots \circ f_1)_\#\mu = (f_K)_\# \cdots (f_1)_\#\mu
@@ -208,8 +206,6 @@ A flow computes \(\log p_{\text{model}}(y)\) exactly, and its gradient in \(y\) 
 2. set \(y = f(z)\);
 3. take \(x = y + \sigma^2 \nabla_y \log p_{\text{model}}(y)\).
 
-Compare VSD and DMD in [Generative Models 3](/notes/distillation/#bilevel-training), which train a separate fake-score network \(s_\zeta\).
-
 <figure class="viz anim" data-anim="normalizing-flows:tweedie"></figure>
 
 ### 7.4 Guidance
@@ -227,7 +223,7 @@ The unconditional \(\varnothing\) comes from the random dropout of the class emb
 
 [STARFlow](https://arxiv.org/abs/2506.06276) (Gu et al., NeurIPS 2025) takes TarFlow to high resolution. It makes four changes.
 
-**Stacked AFs are universal approximators.** A stack of autoregressive flows can approximate any continuous density. [Generative Models 1 §3](/notes/gans/#3-theorem-representation-through-push-forward) only says some \(f\) with \(f_\#P = Q\) exists; this result says that this concrete family is enough. It needs \(T \ge 3\) blocks, each of \(D\) autoregressive steps, with the ordering alternating between blocks. Why three:
+**Stacked AFs are universal approximators.** A stack of autoregressive flows can approximate any continuous density. It needs \(T \ge 3\) blocks, each of \(D\) autoregressive steps, with the ordering alternating between blocks. Why three:
 
 - \(T = 1\): every conditional is a single Gaussian;
 - \(T = 2\): the first \(D-1\) coordinates are already infinite Gaussian mixtures, but the last, \(y_D = \mu(\varnothing) + \sigma(\varnothing)\, z_D\), stays unimodal;
@@ -272,13 +268,13 @@ $$
 dx_t = -t\,\nabla_x \log p_\theta(x_t, t)\,dt, \qquad t: t_n \to t_m
 $$
 
-The whole image moves at once, and the score is the gradient of the same flow, with no extra network. This is the VE [PF-ODE](/notes/distillation/#pf-ode) with \(\sigma(t) = t\): \(f = 0\), \(g_t^2 = 2t\). A single Euler step from \(t\) to 0 gives \(\Delta x = t^2 \nabla \log p\), which is exactly the one-step Tweedie of §7.3. TarFlow's denoising is thus a one-step approximation of this ODE, and iTARFlow takes several steps. In practice 5 steps already look right and 10 give the best FID.
+The whole image moves at once, and the score is the gradient of the same flow, with no extra network. This is the VE PF-ODE with \(\sigma(t) = t\) ([Generative Models 3 · PF-ODE](/notes/distillation/#pf-ode)). A single Euler step from \(t\) to 0 gives \(\Delta x = t^2 \nabla \log p\), which is exactly the one-step Tweedie of §7.3. TarFlow's denoising is thus a one-step approximation of this ODE, and iTARFlow takes several steps. In practice 5 steps already look right and 10 give the best FID.
 
 Results (FID, TarFlow → iTARFlow): ImageNet 64² 2.66 → 1.68, 128² 5.03 → 2.44, 256² in pixels 5.56 → 3.32; 256² in latents 2.32, against 2.40 for STARFlow.
 
 ## 10. Normalizing Flow Maps (★) {#nfm}
 
-[Normalizing Flow Maps](https://arxiv.org/abs/2610.22711) (Ruscio et al., 2026) join normalizing flows to flow maps. Recall the flow map of the PF-ODE:
+[Normalizing Flow Maps](https://arxiv.org/abs/2610.22711) (Ruscio et al., 2026) join normalizing flows to flow maps. Recall the flow map of the PF-ODE ([Generative Models 3 · PF-ODE](/notes/distillation/#pf-ode)):
 
 $$
 \Psi_{s\to t}(x_s) = x_s + \int_s^t v^\star(x_\tau, \tau)\,d\tau
@@ -291,7 +287,7 @@ It satisfies:
 - \(\Psi_{t\to s} = \Psi_{s\to t}^{-1}\);
 - \((\Psi_{s\to t})_\# p_s = p_t\).
 
-This is the oracle flow map of [Generative Models 3 · PF-ODE](/notes/distillation/#pf-ode). The last two properties say it is invertible and a push-forward, so a normalizing flow is a natural way to parameterize it. The Flow map row in the figure below is the \(G_\theta(x, s, t)\) of [flow-map-level distillation](/notes/distillation/#generalized-objective-for-flow-map-level-distillation) in that note.
+The last two properties say it is invertible and a push-forward, so a normalizing flow is a natural way to parameterize it.
 
 <figure class="viz anim" data-anim="normalizing-flows:nfm"></figure>
 
@@ -303,7 +299,7 @@ NFM approximates \(\Psi\) with an iTARFlow. The paper flips the time convention 
 
 There are also two ways to train:
 
-- **NFM-R** (pointwise): \(\ell_2\) regression along \(x_s = (1-s)x_0 + s x_1\), as in flow-map distillation. Multi-step samples lose their density.
+- **NFM-R** (pointwise): \(\ell_2\) regression along \(x_s = (1-s)x_0 + s x_1\), as in flow-map distillation ([Generative Models 3](/notes/distillation/#generalized-objective-for-flow-map-level-distillation)). Multi-step samples lose their density.
 - **NFM-D** (distributional): make the push-forward through \(f_{1,t}\) match \(p_t\), which is the MLE of [§1](#density) done once per \(t\):
 
   $$
@@ -320,9 +316,9 @@ The last paper brings flows to world models: [Normalizing Flows are Capable Worl
 
 The model has two parts.
 
-**The encoder** \(z_t = \mathrm{Enc}_\theta(o_t)\) is invertible, so the representation keeps all the information in the observation. The encoder is itself a TarFlow, and \(z_t\) has the dimension of \(o_t\); Gaussian noise is added as in TarFlow, so the likelihood is that of the noisy observations. Compare the [Contrastive World Model](/notes/contrastive-world-model/#overview), which removes the pixel decoder and keeps only what the task needs: the opposite extreme.
+**The encoder** \(z_t = \mathrm{Enc}_\theta(o_t)\) is invertible, so the representation keeps all the information in the observation. The encoder is itself a TarFlow, and \(z_t\) has the dimension of \(o_t\); Gaussian noise is added as in TarFlow, so the likelihood is that of the noisy observations.
 
-**The predictor** \(p_\phi(z_{t+1} \mid z_t, e_{a_t}, h_t)\) is a Transformer that outputs a diagonal Gaussian, \((\mu_{t+1}, \sigma_{t+1}) = \mathrm{Pred}_\phi(z_t, e_{a_t}, h_t)\). Here \(h_t = (z_0, a_0, \dots, z_{t-1}, a_{t-1})\) is the whole history and \(e_{a_t} = \mathrm{MLP}(a_t)\); compare \(h\) in the CWM note, [What is \(h\)](/notes/contrastive-world-model/#what-is-hh-and-what-is-it-for). All patches of a frame are predicted in parallel; making the prediction autoregressive within a frame as well is about 22× slower.
+**The predictor** \(p_\phi(z_{t+1} \mid z_t, e_{a_t}, h_t)\) is a Transformer that outputs a diagonal Gaussian, \((\mu_{t+1}, \sigma_{t+1}) = \mathrm{Pred}_\phi(z_t, e_{a_t}, h_t)\). Here \(h_t = (z_0, a_0, \dots, z_{t-1}, a_{t-1})\) is the whole history and \(e_{a_t} = \mathrm{MLP}(a_t)\). All patches of a frame are predicted in parallel; making the prediction autoregressive within a frame as well is about 22× slower.
 
 Together the two parts are the change of variables of [§1](#density), with \(\mu\) replaced by a conditional predictor:
 
@@ -336,7 +332,7 @@ $$
 \mathcal{L}_{\text{nll}} = -\log p_\phi(z_{t+1} \mid z_t, e_{a_t}, h_t) - \log\big|\det J_{\mathrm{Enc}_\theta}(o_{t+1})\big|
 $$
 
-The Jacobian term does the important work. JEPA-style latent regression admits a constant solution (collapse) and needs a regularizer such as SIGReg or inverse dynamics to prevent it; see [the JEPA comparison in the CWM note](/notes/contrastive-world-model/#relation-to-jepa-how-to-avoid-collapse-without-pixels). The \(\log|\det J|\) term rules out a constant representation outright, so no extra anti-collapse term is needed. Invertibility keeps the information, though; it does not decide which differences dominate Euclidean distance in the latent.
+The Jacobian term does the important work. JEPA-style latent regression admits a constant solution (collapse) and needs a regularizer such as SIGReg or inverse dynamics to prevent it ([Contrastive World Model](/notes/contrastive-world-model/#relation-to-jepa-how-to-avoid-collapse-without-pixels)). The \(\log|\det J|\) term rules out a constant representation outright, so no extra anti-collapse term is needed. Invertibility keeps the information, though; it does not decide which differences dominate Euclidean distance in the latent.
 
 Planning works in two ways:
 

@@ -6,7 +6,7 @@ $$
 (T_\#\mu)(B) := \mu(T^{-1}(B)), \qquad T^{-1}(B) = \{z : T(z) \in B\}
 $$
 
-翻译成人话：\(x\) 落在 \(B\) 上的概率，等于 \(z\) 落在 \(B\) 的原像上的概率。定义和 [Generative Models 1 §1](/notes/gans/#1-random-variable-push-forward) 一样。
+翻译成人话：\(x\) 落在 \(B\) 上的概率，等于 \(z\) 落在 \(B\) 的原像上的概率（[Generative Models 1 §1](/notes/gans/#1-random-variable-push-forward)）。
 
 <figure class="viz anim" data-anim="normalizing-flows:pushforward"></figure>
 
@@ -28,18 +28,16 @@ $$
 
 也就是说，\(x\) 处的密度等于 \(\mu(z)\) 乘上体积的伸缩 \(|\det J_{f^{-1}}(x)|\)，其中 \(\det J_{f^{-1}}(x) = 1/\det J_f(z)\)。
 
-密度有了，就能直接训练。MLE ≃ \(\min_\theta \mathrm{KL}(q \,\|\, p_\theta)\)（见 [Generative Models 1 §4](/notes/gans/#4-mle-min-kl)），\(q\) 是数据分布；取 \(z \sim \mathcal{N}\) 时 \(p_\theta\) 是已知的：
+密度有了，就能直接训练。MLE ≃ \(\min_\theta \mathrm{KL}(q \,\|\, p_\theta)\)（[Generative Models 1 §4](/notes/gans/#4-mle-min-kl)），\(q\) 是数据分布；取 \(z \sim \mathcal{N}\) 时 \(p_\theta\) 是已知的：
 
 $$
 \Longleftrightarrow\ \max_\theta\ \mathbb{E}_{x\sim q}\big[\log p_\theta(x)\big], \qquad
 \log p_\theta(x) = \log \mu(f_\theta^{-1}(x)) + \log\big|\det J_{f^{-1}}(x)\big|
 $$
 
-[那篇 §4](/notes/gans/#4-mle-min-kl) 的最后一句是「需要显式的 \(p_\theta\)，push-forward 模型只给样本」。Flow 正好补上了这一块：既能采样，也能算密度。
-
 ## 2. 多层复合 {#compositions}
 
-单个 \(f\) 的表达力有限，那就叠 \(K\) 个。Push-forward 对复合逐层作用，即 [Generative Models 1 §2](/notes/gans/#2-function-distribution) 的 \((f\circ \mathsf{X})_\#\mu = f_\#[\mathsf{X}_\#\mu]\)：
+单个 \(f\) 的表达力有限，那就叠 \(K\) 个。Push-forward 对复合逐层作用（[Generative Models 1 §2](/notes/gans/#2-function-distribution)）：
 
 $$
 (f_K \circ \cdots \circ f_1)_\#\mu = (f_K)_\# \cdots (f_1)_\#\mu
@@ -208,8 +206,6 @@ Flow 的 \(\log p_{\text{model}}(y)\) 精确可算，对 \(y\) 求导就是 scor
 2. 令 \(y = f(z)\)；
 3. 取 \(x = y + \sigma^2 \nabla_y \log p_{\text{model}}(y)\)。
 
-对比 [Generative Models 3](/notes/distillation/#bilevel-training) 里的 VSD/DMD：它们要另训一个 fake score 网络 \(s_\zeta\)。
-
 <figure class="viz anim" data-anim="normalizing-flows:tweedie"></figure>
 
 ### 7.4 Guidance
@@ -227,7 +223,7 @@ $$
 
 [STARFlow](https://arxiv.org/abs/2506.06276)（Gu et al., NeurIPS 2025）把 TarFlow 推到了高分辨率，主要做了四件事。
 
-**Stacked AF 是 universal approximator。** 叠起来的 autoregressive flow 能逼近任意连续密度。[Generative Models 1 §3](/notes/gans/#3-theorem-representation-through-push-forward) 只说存在某个 \(f\) 使 \(f_\#P = Q\)；这里说的是，这一族具体的模型就够用。条件是至少 \(T \ge 3\) 个 block，每个 block 做 \(D\) 步 autoregressive，相邻 block 顺序交替。为什么要 3 个：
+**Stacked AF 是 universal approximator。** 叠起来的 autoregressive flow 能逼近任意连续密度。条件是至少 \(T \ge 3\) 个 block，每个 block 做 \(D\) 步 autoregressive，相邻 block 顺序交替。为什么要 3 个：
 
 - \(T = 1\)：每个条件分布都只是一个 Gaussian；
 - \(T = 2\)：前 \(D-1\) 维已经是 Gaussian 的无穷混合，但最后一维 \(y_D = \mu(\varnothing) + \sigma(\varnothing)\, z_D\) 仍是单峰；
@@ -272,13 +268,13 @@ $$
 dx_t = -t\,\nabla_x \log p_\theta(x_t, t)\,dt, \qquad t: t_n \to t_m
 $$
 
-整张图一起动，score 由同一个 flow 求导得到，不需要额外网络。这其实就是 \(\sigma(t) = t\) 的 VE [PF-ODE](/notes/distillation/#pf-ode)：\(f = 0\)，\(g_t^2 = 2t\)。从 \(t\) 到 0 只走一步 Euler，\(\Delta x = t^2 \nabla \log p\)，正好是 7.3 节的一步 Tweedie。所以 TarFlow 的去噪是这条 ODE 的一步近似，iTARFlow 把它拆成了多步。实际 5 步画面就够，10 步 FID 最好。
+整张图一起动，score 由同一个 flow 求导得到，不需要额外网络。这是 \(\sigma(t) = t\) 的 VE PF-ODE（[Generative Models 3 · PF-ODE](/notes/distillation/#pf-ode)）。从 \(t\) 到 0 只走一步 Euler，\(\Delta x = t^2 \nabla \log p\)，正好是 7.3 节的一步 Tweedie。所以 TarFlow 的去噪是这条 ODE 的一步近似，iTARFlow 把它拆成了多步。实际 5 步画面就够，10 步 FID 最好。
 
 结果（FID，TarFlow → iTARFlow）：ImageNet 64² 2.66 → 1.68，128² 5.03 → 2.44，256² pixel 5.56 → 3.32；256² latent 2.32（STARFlow 2.40）。
 
 ## 10. Normalizing Flow Maps (★) {#nfm}
 
-[Normalizing Flow Maps](https://arxiv.org/abs/2610.22711)（Ruscio et al., 2026）把 normalizing flow 和 flow map 接到了一起。先回忆 PF-ODE 的 flow map：
+[Normalizing Flow Maps](https://arxiv.org/abs/2610.22711)（Ruscio et al., 2026）把 normalizing flow 和 flow map 接到了一起。先回忆 PF-ODE 的 flow map（[Generative Models 3 · PF-ODE](/notes/distillation/#pf-ode)）：
 
 $$
 \Psi_{s\to t}(x_s) = x_s + \int_s^t v^\star(x_\tau, \tau)\,d\tau
@@ -291,7 +287,7 @@ $$
 - \(\Psi_{t\to s} = \Psi_{s\to t}^{-1}\)；
 - \((\Psi_{s\to t})_\# p_s = p_t\)。
 
-这就是 [Generative Models 3 · PF-ODE](/notes/distillation/#pf-ode) 里的 oracle flow map。后两条说它可逆，而且是一个 push-forward，那它天然就可以用 normalizing flow 来参数化。下图 Flow map 那行就是那篇 [flow-map-level distillation](/notes/distillation/#generalized-objective-for-flow-map-level-distillation) 里的 \(G_\theta(x, s, t)\)。
+后两条说它可逆，而且是一个 push-forward，那它天然就可以用 normalizing flow 来参数化。
 
 <figure class="viz anim" data-anim="normalizing-flows:nfm"></figure>
 
@@ -303,7 +299,7 @@ NFM 用 iTARFlow 来近似 \(\Psi\)。论文的时间约定和上面相反：1 �
 
 训练也有两种：
 
-- **NFM-R**（pointwise）：沿 \(x_s = (1-s)x_0 + s x_1\) 做 \(\ell_2\) 回归，就是 flow-map distillation 的做法。多步采样时 density 就没了。
+- **NFM-R**（pointwise）：沿 \(x_s = (1-s)x_0 + s x_1\) 做 \(\ell_2\) 回归，即 flow-map distillation（[Generative Models 3](/notes/distillation/#generalized-objective-for-flow-map-level-distillation)）。多步采样时 density 就没了。
 - **NFM-D**（distributional）：让 \(f_{1,t}\) push forward 出的分布匹配 \(p_t\)，相当于在每个 \(t\) 上做一遍[第 1 节](#density)的 MLE：
 
   $$
@@ -320,9 +316,9 @@ NFM 用 iTARFlow 来近似 \(\Psi\)。论文的时间约定和上面相反：1 �
 
 模型有两部分。
 
-**Encoder** \(z_t = \mathrm{Enc}_\theta(o_t)\) 可逆，所以表示保留了观测的全部信息。Encoder 本身就是一个 TarFlow，\(z_t\) 和 \(o_t\) 同维；和 TarFlow 一样要加高斯噪声，所以 likelihood 是加噪后观测的分布。对比 [Contrastive World Model](/notes/contrastive-world-model/#overview)：那里去掉了 pixel decoder，只保留和任务有关的信息，正好是另一个极端。
+**Encoder** \(z_t = \mathrm{Enc}_\theta(o_t)\) 可逆，所以表示保留了观测的全部信息。Encoder 本身就是一个 TarFlow，\(z_t\) 和 \(o_t\) 同维；和 TarFlow 一样要加高斯噪声，所以 likelihood 是加噪后观测的分布。
 
-**Predictor** \(p_\phi(z_{t+1} \mid z_t, e_{a_t}, h_t)\) 是一个 Transformer，输出对角 Gaussian：\((\mu_{t+1}, \sigma_{t+1}) = \mathrm{Pred}_\phi(z_t, e_{a_t}, h_t)\)。\(h_t = (z_0, a_0, \dots, z_{t-1}, a_{t-1})\) 是全部历史，\(e_{a_t} = \mathrm{MLP}(a_t)\)；可以对比 CWM 那篇里的 \(h\)（[What is \(h\)](/notes/contrastive-world-model/#what-is-hh-and-what-is-it-for)）。一帧里所有 patch 并行预测；如果帧内也做 autoregressive，要慢约 22 倍。
+**Predictor** \(p_\phi(z_{t+1} \mid z_t, e_{a_t}, h_t)\) 是一个 Transformer，输出对角 Gaussian：\((\mu_{t+1}, \sigma_{t+1}) = \mathrm{Pred}_\phi(z_t, e_{a_t}, h_t)\)。\(h_t = (z_0, a_0, \dots, z_{t-1}, a_{t-1})\) 是全部历史，\(e_{a_t} = \mathrm{MLP}(a_t)\)。一帧里所有 patch 并行预测；如果帧内也做 autoregressive，要慢约 22 倍。
 
 两部分合起来，就是[第 1 节](#density)的 change of variables，只是 \(\mu\) 换成了条件的 predictor：
 
@@ -336,7 +332,7 @@ $$
 \mathcal{L}_{\text{nll}} = -\log p_\phi(z_{t+1} \mid z_t, e_{a_t}, h_t) - \log\big|\det J_{\mathrm{Enc}_\theta}(o_{t+1})\big|
 $$
 
-Jacobian 这一项很关键。JEPA 式的 latent regression 有常数解（collapse），要靠 SIGReg 或 inverse dynamics 这类正则来防，见 [CWM 里和 JEPA 的比较](/notes/contrastive-world-model/#relation-to-jepa-how-to-avoid-collapse-without-pixels)。而 \(\log|\det J|\) 直接排除了常数表示，不需要额外的 anti-collapse 项。不过可逆只保证信息不丢，并不决定 latent 里的欧氏距离由哪些差异主导。
+Jacobian 这一项很关键。JEPA 式的 latent regression 有常数解（collapse），要靠 SIGReg 或 inverse dynamics 这类正则来防（[Contrastive World Model](/notes/contrastive-world-model/#relation-to-jepa-how-to-avoid-collapse-without-pixels)）。而 \(\log|\det J|\) 直接排除了常数表示，不需要额外的 anti-collapse 项。不过可逆只保证信息不丢，并不决定 latent 里的欧氏距离由哪些差异主导。
 
 Planning 有两种用法：
 
