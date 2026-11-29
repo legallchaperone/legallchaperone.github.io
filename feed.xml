@@ -6,7 +6,14 @@
     <atom:link href="https://cwx.world/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on research, math, and things I'm learning.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 15 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 28 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Normalizing Flows</title>
+      <link>https://cwx.world/notes/normalizing-flows/</link>
+      <guid>https://cwx.world/notes/normalizing-flows/</guid>
+      <pubDate>Sat, 28 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Normalizing flows, from push-forward and change of variables through coupling layers and IAF vs. MAF to TarFlow, STARFlow, iTARFlow, Normalizing Flow Maps and a world model built on a flow.</description>
+    </item>
     <item>
       <title>Generative Models 3: Distillation</title>
       <link>https://cwx.world/notes/distillation/</link>

@@ -1,5 +1,13 @@
 [
   {
+    "title": "Normalizing Flows",
+    "title_zh": "Normalizing Flows",
+    "date": "2026-11-28",
+    "description": "Normalizing flows, from push-forward and change of variables through coupling layers and IAF vs. MAF to TarFlow, STARFlow, iTARFlow, Normalizing Flow Maps and a world model built on a flow.",
+    "description_zh": "Normalizing flow：从 push-forward 与换元，到 coupling layer、IAF 与 MAF，再到 TarFlow、STARFlow、iTARFlow、Normalizing Flow Maps 和一个 flow 做的 world model。",
+    "file": "2026-11-28-normalizing-flows.md"
+  },
+  {
     "title": "Generative Models 3: Distillation",
     "date": "2026-11-15",
     "description": "Notes on distilling diffusion models into few-step generators: flow-map-level objectives along the PF-ODE, then distribution-level methods (VSD and the DMD family) and their bilevel training.",

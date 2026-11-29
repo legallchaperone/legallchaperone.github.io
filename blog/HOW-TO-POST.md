@@ -88,6 +88,7 @@ The two files are matched heading by heading: each `##` heading becomes one head
 - A post about an experiment comes after its experiment page. Link the experiment page and the code near the top with link cards.
 - Load the `writing-style` skill (`.claude/skills/writing-style/`) before writing or editing prose.
 - Add `"cite": true` when the post reports results someone might cite.
+- A note typed up from handwritten notes keeps their order, their reasoning and the owner's own asides, but reads as a note: whole sentences, a line on why each section follows from the last, and numbered section headings (owner, 2026-11-28: keep my thinking and my language; owner, 2026-11-29, on the same note: polish it, the raw transcription read as forced and not like a note; agent, 2026-11-28: applied to every note typed up from handwriting). Fix plain slips, and tell the owner which.
 
 ## 3. What a post can contain
 
@@ -99,6 +100,8 @@ Plain Markdown: headings, bold, lists, quotes, links, tables, fenced code (name 
 - **Link card**: `<a class="more-card" href="/experiments/slug/"><span class="tile-meta">Experiment page</span><span class="tile-title">Title</span></a>`
 - **Folded details**: `<details><summary>Details</summary>` … `</details>`, with a blank line after the summary so the Markdown inside is rendered.
 - **Charts**: inline `<svg>` using the chart colours `var(--ch-s1)` … `var(--ch-s4)`, `var(--ch-ref)`, `var(--ch-grid)`, `var(--ch-axis)` from `assets/site.css`, so figures match the site.
+- **Links to other notes**: write the address, `[Generative Models 1 §4](/notes/gans/#4-mle-min-kl)`. To make a section's address stable, give its heading an id: `## 1. From push-forward to density {#density}`. The target page then lists the link under **Linked from** at its end, with the section it sits in and the section it points at. These backlinks are gathered by `npm run build`, so an older note gains them without being edited, and a draft never appears in them outside `npm run dev` (agent, 2026-11-28: the owner asked for backlinks between notes).
+- **Animated figures**: `<figure class="viz anim" data-anim="module:name"></figure>` on its own line, in both language files. The page loads `assets/anim.mjs`, which imports `assets/anim/<module>.mjs` and calls its export `name(figure, kit)`; `kit` gives the figure's language, the chart colours, a canvas, buttons, and a clock that runs only while the figure is on screen and starts paused for readers who ask for reduced motion. See `assets/anim/normalizing-flows.mjs` for six examples. Draw real computations, not tweens between pictures.
 
 Raw HTML passes through untouched, so anything the stylesheet supports can be written inline.
 
@@ -149,6 +152,7 @@ To add a paper, copy an `<article class="pub-row">` block. Add `is-highlight` to
 | `assets/site.js`                                   | Mobile menu, contents highlight, copy buttons, image zoom.                |
 | `tools/site.mjs`                                   | The generator: page shell, top bar, footer, lists, article template.      |
 | `assets/charts.mjs`                                | The chart drawing, shared by the build and the page.                      |
+| `assets/anim.mjs`, `assets/anim/`                  | Animated figures: the loader and kit, and one module per note.            |
 | `tools/article.mjs`, `tools/charts.mjs`            | Bilingual assembly, experiment questions and record, charts.              |
 | `experiments/SPEC.md`                              | The rules every experiment page follows, and the data file formats.       |
 | `.claude/skills/writing-style/`                    | The prose rules agents load before writing.                               |

@@ -393,13 +393,83 @@ function tocHtml(toc, { sub }) {
   };
 }
 
-async function articlePage(entry, ctx) {
+// ---------- backlinks ----------
+// A note that links to another note or experiment shows up under "Linked from" at the end of the page it links to,
+// with the section the link sits in and the section it points at (agent, 2026-11-28: the owner asked for backlinks
+// between notes; they are gathered at build time, so older pages list new links without being edited).
+
+/** The text of a heading, without its # anchor and links, for reuse as a label elsewhere. */
+const headingLabel = (inner) =>
+  inner
+    .replace(/\s*<a class="hanchor"[\s\S]*?<\/a>/g, "")
+    .replace(/<\/?a\b[^>]*>/g, "")
+    .trim();
+
+/** The label of the heading with this id on a rendered page, or null. */
+function sectionOf(html, id) {
+  const m = new RegExp(`<h([23])\\b[^>]*\\bid="${id.replace(/[^\w-]/g, "")}"[^>]*>([\\s\\S]*?)<\\/h\\1>`).exec(html);
+  return m ? headingLabel(m[2]) : null;
+}
+
+/**
+ * Gather the links between articles. Returns target href → [{ source, rows: [{ from, to }] }], where from and to are
+ * { id, label } of the linking section and of the section linked to (null for the opening text, or the whole page).
+ * Drafts and the template link nowhere, so a published page never names them.
+ */
+function collectBacklinks(bodies, { drafts }) {
+  const byHref = new Map([...bodies.keys()].map((e) => [e.href, e]));
+  const out = new Map();
+  for (const [source, { html }] of bodies) {
+    if (source.template || (source.draft && !drafts)) continue;
+    const seen = new Set();
+    let from = null;
+    // Walk the page in order, remembering the section each link sits in. The Chinese copy of a bilingual page repeats
+    // the English links, and the seen set drops the repeats.
+    for (const m of html.matchAll(/<h2\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>|href="(\/[^"#?]+\/)(?:#([\w-]+))?"/g)) {
+      if (m[1]) {
+        from = { id: m[1], label: headingLabel(m[2]) };
+        continue;
+      }
+      const target = byHref.get(m[3]);
+      if (!target || target === source) continue;
+      const key = `${target.href}|${from?.id}|${m[4] ?? ""}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const label = m[4] ? sectionOf(bodies.get(target).html, m[4]) : null;
+      const to = label ? { id: m[4], label } : null;
+      if (!out.has(target.href)) out.set(target.href, []);
+      const list = out.get(target.href);
+      let group = list.find((g) => g.source === source);
+      if (!group) list.push((group = { source, rows: [] }));
+      group.rows.push({ from, to });
+    }
+  }
+  return out;
+}
+
+function backlinksHtml(groups, tr) {
+  if (!groups?.length) return "";
+  const items = groups.map(({ source, rows }) => {
+    const lines = rows.map(({ from, to }) => {
+      const where = from ? `<a href="${source.href}#${from.id}">${from.label}</a>` : `<a href="${source.href}">${tr("Opening", "开头")}</a>`;
+      return `<li>${where}${to ? ` → <a href="#${to.id}">${to.label}</a>` : ""}</li>`;
+    });
+    return `<li><a href="${source.href}"><strong>${text(source, "title")}</strong></a>\n<ul>\n${lines.join("\n")}\n</ul></li>`;
+  });
+  return `<h2 id="linked-from">${tr("Linked from", "被以下笔记引用")} <a class="hanchor" href="#linked-from" aria-label="Link to this section">#</a></h2>
+<ul class="backlinks">
+${items.join("\n")}
+</ul>`;
+}
+
+function articlePage(entry, ctx, body, backlinks) {
   const c = COLLECTIONS[entry.kind];
-  const { html, toc, bilingual } = await renderBody(entry, ctx);
+  const { toc, bilingual } = body;
   const isExp = entry.kind === "experiments";
   const hasToc = isExp || toc.length >= 3;
   const nav = hasToc ? tocHtml(toc, { sub: isExp }) : { bar: "", rail: "" };
   const tr = (en, zh) => (bilingual ? L({ en, zh }) : en);
+  const html = body.html + (backlinks?.length ? `\n${backlinksHtml(backlinks, tr)}` : "");
   const title = escapeHtml(entry.title);
   const desc = entry.description ? escapeHtml(entry.description) : "";
   const tag = entry.template ? "Template" : entry.tag;
@@ -453,7 +523,7 @@ ${html}
 </div>
 </main>
 ${footerHtml()}
-<script src="/assets/site.js" defer></script>${html.includes('class="viz-data"') ? '\n<script type="module" src="/assets/charts.mjs"></script>' : ""}
+<script src="/assets/site.js" defer></script>${html.includes('class="viz-data"') ? '\n<script type="module" src="/assets/charts.mjs"></script>' : ""}${html.includes("data-anim=") ? '\n<script type="module" src="/assets/anim.mjs"></script>' : ""}
 </body>
 </html>
 `;
@@ -473,9 +543,9 @@ function fillRegions(page, regions, rel) {
 }
 
 /** Give the site's own stylesheet and scripts a version from their content, so a change is never served stale. */
-const STAMPED = ["site.css", "site.js", "charts.mjs"];
+const STAMPED = ["site.css", "site.js", "charts.mjs", "anim.mjs"];
 const stampAssets = (html, versions) =>
-  html.replace(/\/assets\/(site\.css|site\.js|charts\.mjs)(?:\?v=[0-9a-f]+)?(?=")/g, (_, name) => `/assets/${name}?v=${versions[name]}`);
+  html.replace(/\/assets\/(site\.css|site\.js|charts\.mjs|anim\.mjs)(?:\?v=[0-9a-f]+)?(?=")/g, (_, name) => `/assets/${name}?v=${versions[name]}`);
 
 async function fileHash(rel) {
   return createHash("sha1")
@@ -555,9 +625,10 @@ export async function buildSite({ drafts = false } = {}) {
   for (const name of STAMPED) versions[name] = await fileHash(`assets/${name}`);
 
   const outputs = new Map();
-  for (const entry of [...blog, ...withTemplate]) {
-    if (entry.out) outputs.set(entry.out, stampAssets(await articlePage(entry, ctx), versions));
-  }
+  const bodies = new Map();
+  for (const entry of [...blog, ...withTemplate]) if (entry.out) bodies.set(entry, await renderBody(entry, ctx));
+  const backlinks = collectBacklinks(bodies, { drafts });
+  for (const [entry, body] of bodies) outputs.set(entry.out, stampAssets(articlePage(entry, ctx, body, backlinks.get(entry.href)), versions));
 
   for (const rel of HAND_PAGES) {
     if (!existsSync(path.join(ROOT, rel))) continue;

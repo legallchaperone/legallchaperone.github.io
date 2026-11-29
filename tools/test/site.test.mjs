@@ -40,3 +40,35 @@ test('"draft": "unlisted" is linked from /experiments/ and from nowhere else', (
     assert.ok(!outputs.get("sitemap.xml").includes("/experiments/"), "the sitemap lists /experiments/");
   }
 });
+
+test("a note lists the published notes that link to it, and never a draft", async () => {
+  const posts = JSON.parse(await readFile(path.join(ROOT, "blog/posts.json"), "utf8")).filter((p) => p.file);
+  const href = (p) => `/notes/${p.slug || p.file.replace(/\.md$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, "")}/`;
+  const linkedFrom = (html) => (/<h2 id="linked-from">[\s\S]*?<\/ul>\s*<\/li>\s*<\/ul>/.exec(html) || [""])[0];
+  for (const target of posts.filter((p) => !p.draft)) {
+    const html = outputs.get(`${href(target).slice(1)}index.html`);
+    const section = linkedFrom(html);
+    for (const source of posts) {
+      if (source === target) continue;
+      const md = await readFile(path.join(ROOT, "blog/posts", source.file), "utf8");
+      const links = md.includes(href(target)) || md.includes(`post.html?f=${target.file}`);
+      const listed = section.includes(`href="${href(source)}"`);
+      if (source.draft) assert.ok(!listed, `${href(target)} lists the draft ${href(source)}`);
+      else assert.equal(listed, links, `${href(target)} ${links ? "does not list" : "lists"} ${href(source)}`);
+    }
+  }
+});
+
+test("a draft note shows up as a backlink in the preview, never in the build", async () => {
+  const { outputs: preview } = await buildSite({ drafts: true });
+  const drafts = JSON.parse(await readFile(path.join(ROOT, "blog/posts.json"), "utf8")).filter((p) => p.file && p.draft === true);
+  for (const d of drafts) {
+    const slug = d.slug || d.file.replace(/\.md$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, "");
+    const shown = [...preview.values()].some((html) => html.includes(`<a href="/notes/${slug}/"><strong>`));
+    const built = [...outputs.values()].some((html) => html.includes(`/notes/${slug}/`));
+    assert.ok(!built, `the build links the draft /notes/${slug}/`);
+    // in the preview, a draft that links elsewhere shows up in those pages' "Linked from"
+    const md = await readFile(path.join(ROOT, "blog/posts", d.file), "utf8");
+    if (/\]\(\/notes\/[\w-]+\//.test(md)) assert.ok(shown, `the preview does not list the draft /notes/${slug}/ as a backlink`);
+  }
+});
