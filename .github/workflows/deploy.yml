@@ -52,7 +52,7 @@ jobs:
           # only built pages ship: Markdown sources, run data, generator scripts and the spec stay in the repository
           rm -rf _staging/experiments/src _staging/experiments/data _staging/experiments/gen _staging/experiments/experiments.json _staging/experiments/SPEC.md
           cp -r phd _staging/phd
-          cp -r rgr _staging/rgr # the RGR project page, a copy of docs/ in legallchaperone/RGR (owner, 2026-12-03)
+          cp -r rgr _staging/rgr # the RGR project page, edited here (owner, 2026-12-03)
           if [ -d writeup/site ]; then cp -r writeup/site _staging/writeup; fi
 
       - name: Upload artifact 📦

@@ -148,6 +148,12 @@ h1 .name {
   margin: 0 5px;
 }
 
+/* the corresponding-author note sits on its own line under the affiliations */
+.affil .note {
+  display: block;
+  margin: 2px 0 0;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
