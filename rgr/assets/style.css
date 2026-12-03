@@ -1,0 +1,614 @@
+/* RGR project page. One light theme (owner, 2026-12-03: no dark mode).
+   The layout follows the PreciseRef project page (owner, 2026-12-03). */
+
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/noto-sans-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/noto-sans-latin-wght-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+  --ink: #363636;
+  --ink-2: #4a4a4a;
+  --muted: #6b6b6b;
+  --link: #3273dc;
+  --line: #e6e6e6;
+  --band: #f5f5f5;
+  --accent: #d4512a;
+  --sans: "Noto Sans", -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+section {
+  padding: 56px 0 40px;
+}
+
+h2 {
+  font: 600 32px/1.2 var(--sans);
+  text-align: center;
+  margin: 0 0 24px;
+  padding: 0 24px;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 1em;
+  color: var(--ink-2);
+}
+
+/* ---------- title block ---------- */
+
+.hero {
+  max-width: 1100px;
+  text-align: center;
+  padding-top: 56px;
+  padding-bottom: 12px;
+}
+
+h1 {
+  font: 600 clamp(30px, 4vw, 44px) / 1.18 "Inter", var(--sans);
+  letter-spacing: -0.02em;
+  margin: 0 auto 18px;
+  max-width: 980px;
+  color: #222;
+  text-wrap: balance;
+}
+
+h1 .name {
+  color: var(--accent);
+}
+
+.venue {
+  font: 500 20px/1.3 var(--sans);
+  color: var(--ink-2);
+  margin-bottom: 16px;
+}
+
+.authors {
+  font: 400 18px/1.6 var(--sans);
+}
+
+.authors sup,
+.affil sup {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.affil {
+  font: 400 16px/1.5 var(--sans);
+  color: var(--muted);
+  margin: 2px 0 22px;
+}
+
+.affil span {
+  display: inline-block;
+  margin: 0 5px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #363636;
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font: 400 16.5px/1 var(--sans);
+  transition: background 0.15s;
+}
+
+.btn:hover {
+  background: #222;
+  text-decoration: none;
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn.off,
+.btn.off:hover {
+  background: #a3a3a3;
+  cursor: default;
+}
+
+/* ---------- figures ---------- */
+
+.fig {
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.fig a {
+  display: block;
+  cursor: zoom-in;
+}
+
+.fig img {
+  width: 100%;
+}
+
+.fig figcaption {
+  font-size: 15px;
+  color: var(--muted);
+  text-align: center;
+  margin: 12px auto 0;
+  max-width: 1000px;
+}
+
+.fig figcaption b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.teaser {
+  max-width: 1140px;
+  margin-top: 36px;
+}
+
+.pipeline {
+  max-width: 1000px;
+}
+
+/* ---------- pill tabs ---------- */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 0 12px;
+}
+
+.tabs:empty {
+  display: none;
+}
+
+.tabs button {
+  white-space: nowrap;
+  border: 1px solid #d6d6d6;
+  background: #fff;
+  color: var(--ink-2);
+  font: 500 15px/1 var(--sans);
+  padding: 9px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  border-color: #999;
+}
+
+.tabs button.on {
+  background: #363636;
+  border-color: #363636;
+  color: #fff;
+}
+
+/* ---------- gallery ---------- */
+
+.gallery {
+  padding-top: 0;
+}
+
+.ghint {
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  margin: -12px 0 24px;
+}
+
+html:not(.js) .ghint {
+  display: none;
+}
+
+/* Without JavaScript the clips stack in one column, each as the plain side-by-side file with native
+   controls. With it they sit two to a row, and a last odd one is centred. */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.card {
+  flex: 0 0 100%;
+  min-width: 0;
+  background: #fff;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+}
+
+.js .card {
+  flex-basis: calc(50% - 14px);
+}
+
+.cmp-stage {
+  position: relative;
+  background: #eee;
+  line-height: 0;
+}
+
+.cmp-stage video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1664 / 480;
+}
+
+.cmp.is-live .cmp-stage {
+  aspect-ratio: 832 / 480;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  --split: 50%;
+}
+
+.cmp.is-live .cmp-stage video {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cmp-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cmp-split {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 3px;
+  margin-left: -1.5px;
+  background: #fff;
+}
+
+.cmp-handle {
+  appearance: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.cmp-handle svg {
+  width: 22px;
+  height: 22px;
+}
+
+.cmp-handle:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.cmp-lab {
+  position: absolute;
+  bottom: 10px;
+  font: 500 12px/1 var(--sans);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 5px 8px;
+  border-radius: 5px;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.cmp-lab.in {
+  left: 10px;
+}
+
+.cmp-lab.out {
+  right: 10px;
+}
+
+.cmp-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 0;
+}
+
+.cmp-play {
+  appearance: none;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #363636;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cmp-play:hover {
+  background: #222;
+}
+
+.cmp-scrub {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  accent-color: #363636;
+  cursor: pointer;
+}
+
+.cmp-frame {
+  flex: none;
+  min-width: 50px;
+  font: 400 14.5px/1 var(--sans);
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.card .meta {
+  padding: 12px 16px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+/* ---------- tables ---------- */
+
+.tbl-panel + .tbl-panel {
+  margin-top: 40px;
+}
+
+.js .tbl-panel {
+  margin-top: 0;
+}
+
+.tbl-panel[hidden] {
+  display: none;
+}
+
+.tbl-wrap {
+  overflow-x: auto;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.tbl-wrap.narrow {
+  max-width: 680px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 9px 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+thead th {
+  font-weight: 500;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.35;
+  vertical-align: bottom;
+}
+
+thead tr:first-child th {
+  border-top: 1.5px solid #333;
+}
+
+thead tr:last-child th {
+  border-bottom: 1px solid #999;
+}
+
+thead th.grp[colspan] {
+  box-shadow: inset 0 -1px 0 #bbb;
+}
+
+td.vl,
+th.vl {
+  border-left: 1px solid var(--line);
+}
+
+tbody tr:last-child td {
+  border-bottom: 1.5px solid #333;
+}
+
+tr.ours td {
+  background: #f7f7f5;
+}
+
+tr.ours td:first-child {
+  font-weight: 600;
+}
+
+td.best {
+  font-weight: 700;
+  color: #222;
+}
+
+td.second {
+  text-decoration: underline;
+  text-decoration-color: #999;
+  text-underline-offset: 3px;
+}
+
+th sub,
+.tbl-note sub {
+  font-size: 0.75em;
+}
+
+.tbl-note {
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+  margin: 12px auto 0;
+  max-width: 1000px;
+  padding: 0 24px;
+}
+
+/* ---------- bibtex ---------- */
+
+pre {
+  background: var(--band);
+  border-radius: 8px;
+  padding: 20px 22px;
+  font:
+    13.5px/1.6 ui-monospace,
+    Menlo,
+    monospace;
+  overflow-x: auto;
+  color: var(--ink);
+  margin: 0;
+}
+
+.cite {
+  position: relative;
+}
+
+.copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: 1px solid #d6d6d6;
+  background: #fff;
+  color: var(--ink-2);
+  font: 500 13px/1 var(--sans);
+  padding: 7px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: #999;
+}
+
+#cite {
+  padding-bottom: 80px;
+}
+
+@media (max-width: 700px) {
+  h2 {
+    font-size: 26px;
+  }
+
+  .affil span {
+    display: block;
+    margin: 0;
+  }
+
+  .js .card {
+    flex-basis: 100%;
+  }
+
+  pre {
+    padding-top: 48px;
+  }
+}
