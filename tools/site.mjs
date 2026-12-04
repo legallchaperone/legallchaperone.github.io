@@ -96,6 +96,16 @@ const dateText = (e) => {
 // (owner, 2026-11-29: choose the language from the visitor's browser).
 const LANG_SCRIPT = `<script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en")l=/^zh\\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||"")?"zh":"en";document.documentElement.dataset.lang=l}catch(e){}</script>`;
 
+// ---------- share cards ----------
+// The picture X and other sites show beside a shared link: the entry's "cover", else the first image in the page,
+// else a card for the whole site (owner, 2026-12-03: a cover field with fallbacks, rather than generated title cards).
+// SVGs and images on other hosts are passed over, as X shows neither.
+
+const COVER_RE = /^\/assets\/[^"?#\s]+\.(png|jpe?g|webp|gif)$/i;
+const DEFAULT_COVER = "/assets/img/og-default.png";
+const coverOf = (entry, html) =>
+  entry.cover || [...html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]).find((src) => COVER_RE.test(src)) || DEFAULT_COVER;
+
 // ---------- manifests ----------
 
 const slugOf = (file) =>
@@ -136,6 +146,9 @@ async function loadCollection(key, { drafts }) {
     if (![undefined, false, true, "unlisted"].includes(e.draft)) throw new Error(`${where}: "draft" should be true or "unlisted"`);
     if (e.draft === "unlisted" && key !== "experiments") throw new Error(`${where}: "draft": "unlisted" is for experiments only`);
     if (e.draft === true && !drafts) return;
+    if (e.cover !== undefined && !(typeof e.cover === "string" && COVER_RE.test(e.cover) && existsSync(path.join(ROOT, e.cover)))) {
+      throw new Error(`${where}: "cover" should be a .png, .jpg, .webp or .gif under /assets/ that exists, like /assets/img/posts/topic/cover.png`);
+    }
 
     const entry = { ...e, kind: key, order: i };
     if (e.file) {
@@ -497,6 +510,8 @@ function articlePage(entry, ctx, body, backlinks) {
 <meta property="og:type" content="article" />
 <meta property="og:title" content="${title}" />${desc ? `\n<meta property="og:description" content="${desc}" />` : ""}
 <meta property="og:url" content="${canonical}" />
+<meta property="og:image" content="${SITE.url}${escapeHtml(coverOf(entry, body.html))}" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="alternate" type="application/rss+xml" title="${SITE.name} — Notes" href="/feed.xml" />
 <link rel="icon" href="/favicon.ico?v=20260822" sizes="any" />
 <link rel="icon" href="/assets/img/favicon.png?v=20260822" type="image/png" />

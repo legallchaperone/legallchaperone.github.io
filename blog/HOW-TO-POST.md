@@ -54,7 +54,10 @@ The editor needs a fine-grained personal access token that only you hold: this r
 | `draft`                      | Optional. `true` keeps the post out of the build; it still shows in `npm run dev`.                |
 | `title_zh`, `description_zh` | The Chinese title and summary of a bilingual post (see below).                                    |
 | `cite`                       | Optional. `true` adds a Citation section with a BibTeX entry at the end.                          |
+| `cover`                      | Optional. The picture shown when the link is shared on X and elsewhere (see below).               |
 | `url`                        | Instead of `file`: link to a page built elsewhere. The writeup engine adds its articles this way. |
+
+**The share card.** A shared link shows a picture beside the title and description (the `og:image` and `twitter:card` tags). It is the entry's `cover`, a site path such as `/assets/img/posts/flow-matching/cover.png`; without one, the first PNG, JPEG, WebP or GIF under `/assets/` in the note; without that, `/assets/img/og-default.png`, a card for the whole site. Make a cover 1200 × 630 (1.91 : 1) and under 5 MB: X crops other shapes to that ratio, and it does not show SVGs. X keeps a card for about a week, so a link shared before the cover changed keeps its old card; add `?v=2` to the link to fetch it again (owner, 2026-12-03: a cover field with fallbacks).
 
 **Build and publish:**
 
