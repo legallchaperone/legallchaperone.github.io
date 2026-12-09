@@ -570,6 +570,11 @@ section.journal#hero {
 .hero-bio p:last-child {
   margin-bottom: 0;
 }
+/* News under the bio, so the text column runs as long as the portrait column */
+.hero-news {
+  max-width: 660px;
+  margin-top: 36px;
+}
 .avatar-frame {
   position: relative;
   width: 100%;
@@ -657,7 +662,8 @@ section.journal#hero {
     grid-template-areas:
       "avatar name"
       "dock dock"
-      "bio bio";
+      "bio bio"
+      "news news";
     column-gap: clamp(18px, 5vw, 28px);
     row-gap: 0;
     align-items: center;
@@ -685,6 +691,10 @@ section.journal#hero {
   .hero-bio {
     grid-area: bio;
     margin-top: 20px;
+  }
+  .hero-news {
+    grid-area: news;
+    margin-top: 32px;
   }
 }
 @media (max-width: 600px) {
