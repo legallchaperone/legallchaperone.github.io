@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { buildSite, ROOT } from "../site.mjs";
+import { buildSite, OFF_SITE, ROOT } from "../site.mjs";
 
 const manifest = JSON.parse(await readFile(path.join(ROOT, "experiments/experiments.json"), "utf8"));
 const slug = (e) => e.slug || e.file.replace(/\.md$/, "");
@@ -38,6 +38,17 @@ test('"draft": "unlisted" is linked from /experiments/ and from nowhere else', (
     assert.match(outputs.get("experiments/index.html"), /<meta name="robots" content="noindex" \/>/);
     for (const rel of elsewhere) assert.ok(!outputs.get(rel).includes('"/experiments/"'), `${rel} links /experiments/`);
     assert.ok(!outputs.get("sitemap.xml").includes("/experiments/"), "the sitemap lists /experiments/");
+  }
+});
+
+test("a section that is off the site is neither deployed nor linked from a published page", async () => {
+  const deploy = await readFile(path.join(ROOT, ".github/workflows/deploy.yml"), "utf8");
+  for (const section of OFF_SITE) {
+    assert.doesNotMatch(deploy, new RegExp(`^\\s*cp\\b.*\\b${section}\\b`, "m"), `the deploy copies ${section}/`);
+    for (const [rel, html] of outputs) {
+      if ([...OFF_SITE].some((s) => rel.startsWith(`${s}/`)) || rel.startsWith("assets/")) continue;
+      assert.ok(!html.includes(`/${section}/`), `${rel} links /${section}/`);
+    }
   }
 });
 

@@ -396,7 +396,7 @@ function paint(body) {
   const y = win?.scrollY ?? 0;
   const title = state.lang === "zh" && state.entry.title_zh ? state.entry.title_zh : state.entry.title;
   ui.preview.onload = () => ui.preview.contentWindow.scrollTo(0, y);
-  ui.preview.srcdoc = `<!doctype html><html data-lang="${state.lang}"><head><meta charset="utf-8"><base href="${location.origin}/" target="_blank">
+  ui.preview.srcdoc = `<!doctype html><html class="column" data-lang="${state.lang}"><head><meta charset="utf-8"><base href="${location.origin}/" target="_blank">
 <link rel="stylesheet" href="/assets/katex/katex.min.css"><link rel="stylesheet" href="/assets/site.css"></head>
 <body data-active="notes" class="ed-preview"><main><div class="ar-page"><div class="ar-head"><h1>${escapeHtml(title || "")}</h1></div>
 <div class="ar-main">${body}</div></div></main>${body.includes("data-anim=") ? '<script type="module" src="/assets/anim.mjs"></script>' : ""}</body></html>`;

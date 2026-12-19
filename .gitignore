@@ -12,3 +12,7 @@ assets/libs/
 assets/rendercv/rendercv_output/*.typ
 node_modules/
 vendor
+
+# Not public yet, and this repository is (owner, 2026-12-18). The PDFs sit in assets/, which the deploy copies whole.
+/courses/
+/assets/pdf/eecs*.pdf

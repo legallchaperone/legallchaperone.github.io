@@ -43,19 +43,19 @@ The editor needs a fine-grained personal access token that only you hold: this r
 }
 ```
 
-| Field                        | Meaning                                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| `title`                      | Required.                                                                                         |
-| `date`                       | Required, `YYYY-MM-DD`. Posts are listed newest first.                                            |
-| `file`                       | The Markdown file in `blog/posts/`.                                                               |
-| `description`                | Optional but recommended: the one-line summary in the lists.                                      |
-| `slug`                       | Optional. The address is `/notes/<slug>/`; by default the file name without the date and `.md`.   |
-| `links`                      | Optional extra links beside "Read" in the Blog list: `[{ "label": "Code", "url": "https://…" }]`. |
-| `draft`                      | Optional. `true` keeps the post out of the build; it still shows in `npm run dev`.                |
-| `title_zh`, `description_zh` | The Chinese title and summary of a bilingual post (see below).                                    |
-| `cite`                       | Optional. `true` adds a Citation section with a BibTeX entry at the end.                          |
-| `cover`                      | Optional. The picture shown when the link is shared on X and elsewhere (see below).               |
-| `url`                        | Instead of `file`: link to a page built elsewhere. The writeup engine adds its articles this way. |
+| Field                        | Meaning                                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `title`                      | Required.                                                                                              |
+| `date`                       | Required, `YYYY-MM-DD`. Posts are listed newest first.                                                 |
+| `file`                       | The Markdown file in `blog/posts/`.                                                                    |
+| `description`                | Optional but recommended: the one-line summary in the lists.                                           |
+| `slug`                       | Optional. The address is `/notes/<slug>/`; by default the file name without the date and `.md`.        |
+| `links`                      | Optional extra links under the summary in the notes list: `[{ "label": "Code", "url": "https://…" }]`. |
+| `draft`                      | Optional. `true` keeps the post out of the build; it still shows in `npm run dev`.                     |
+| `title_zh`, `description_zh` | The Chinese title and summary of a bilingual post (see below).                                         |
+| `cite`                       | Optional. `true` adds a Citation section with a BibTeX entry at the end.                               |
+| `cover`                      | Optional. The picture shown when the link is shared on X and elsewhere (see below).                    |
+| `url`                        | Instead of `file`: link to a page built elsewhere. The writeup engine adds its articles this way.      |
 
 **The share card.** A shared link shows a picture beside the title and description (the `og:image` and `twitter:card` tags). It is the entry's `cover`, a site path such as `/assets/img/posts/flow-matching/cover.png`; without one, the first PNG, JPEG, WebP or GIF under `/assets/` in the note; without that, `/assets/img/og-default.png`, a card for the whole site. Make a cover 1200 × 630 (1.91 : 1) and under 5 MB: X crops other shapes to that ratio, and it does not show SVGs. X keeps a card for about a week, so a link shared before the cover changed keeps its old card; add `?v=2` to the link to fetch it again (owner, 2026-12-03: a cover field with fallbacks).
 
@@ -108,7 +108,7 @@ Plain Markdown: headings, bold, lists, quotes, links, tables, fenced code (name 
 - **Callout**: `<div class="tip"><span class="tip-label">Note</span><p>Text.</p></div>`
 - **Link card**: `<a class="more-card" href="/experiments/slug/"><span class="tile-meta">Experiment page</span><span class="tile-title">Title</span></a>`
 - **Folded details**: `<details><summary>Details</summary>` … `</details>`, with a blank line after the summary so the Markdown inside is rendered.
-- **Charts**: inline `<svg>` using the chart colours `var(--ch-s1)` … `var(--ch-s4)`, `var(--ch-ref)`, `var(--ch-grid)`, `var(--ch-axis)` from `assets/site.css`, so figures match the site.
+- **Charts**: inline `<svg>` using the chart colours `var(--ch-s1)` … `var(--ch-s4)`, `var(--ch-ref)`, `var(--ch-grid)`, `var(--ch-axis)` from `assets/site.css`, so figures match the site and follow the reader's light or dark theme. Notes are shown in both (owner, 2026-12-18), so never write a colour into a figure; a picture keeps a white ground in the dark theme.
 - **Links to other notes**: write the address, `[Generative Models 1 §4](/notes/gans/#4-mle-min-kl)`. To make a section's address stable, give its heading an id: `## 1. From push-forward to density {#density}`. The target page then lists the link under **Linked from** at its end, with the section it sits in and the section it points at. These backlinks are gathered by `npm run build`, so an older note gains them without being edited, and a draft never appears in them outside `npm run dev` (agent, 2026-11-28: the owner asked for backlinks between notes). Cite another note the way a paper cites: a link in brackets after the claim it supports, such as `MLE ≈ min KL ([Generative Models 1 §4](/notes/gans/#4-mle-min-kl))`. Do not write sentences that compare with or reach back to another note (owner, 2026-11-29: no forced links; at most a bracketed link to the matching place, like a citation).
 - **Animated figures**: `<figure class="viz anim" data-anim="module:name"></figure>` on its own line, in both language files. The page loads `assets/anim.mjs`, which imports `assets/anim/<module>.mjs` and calls its export `name(figure, kit)`; `kit` gives the figure's language, the chart colours, a canvas, buttons, and a clock that runs only while the figure is on screen and starts paused for readers who ask for reduced motion. See `assets/anim/normalizing-flows.mjs` for six examples. Draw real computations, not tweens between pictures.
 
@@ -117,6 +117,8 @@ Raw HTML passes through untouched, so anything the stylesheet supports can be wr
 ## 4. Add an experiment
 
 An experiment page is a lab notebook kept in public: one setup, the questions asked of it, and an answer per question with its figures and the runs behind them. It is updated while the work is going on; the blog post comes afterwards.
+
+**Experiment pages are not on the site at present** (owner, 2026-12-18): they are built and previewed, but not deployed or linked. Do not link one from a note until the owner publishes the section.
 
 **Read `experiments/SPEC.md` first.** It is the contract every experiment page follows, with the file formats.
 
@@ -143,22 +145,22 @@ In short, for an experiment with the slug `my-experiment`:
 
 4. `npm run build`, then commit `experiments/` along with the rest.
 
-The build draws the charts and writes the Questions map, the runs behind each question, the Experiment record and the Citation from those files. In the browser the charts are redrawn from the same data, with values on hover. The deploy runs the build as well, so a push of fresh data files from the experiment's machine updates the page without a local build. The Experiments link in the top bar and the Experiments section on the home page appear by themselves once one experiment is published (not a draft).
+The build draws the charts and writes the Questions map, the runs behind each question, the Experiment record and the Citation from those files. In the browser the charts are redrawn from the same data, with values on hover. The deploy runs the build as well, so a push of fresh data files from the experiment's machine updates the page without a local build. The Experiments links in the top bar and the footer, and the experiments list on the home page, appear by themselves once one experiment is published (not a draft).
 
 To show a draft to a few people, set `"draft": "unlisted"`: the page is built and listed on `/experiments/` with a Draft tag, and nothing else links to it. See "Drafts" in [experiments/SPEC.md](../experiments/SPEC.md).
 
 ## 5. Edit the home page
 
-`index.html` is written by hand: change the bio, the papers and the CV lists directly. Only the parts between `<!-- gen:name -->` and `<!-- /gen:name -->` (top bar, footer, Blog and Experiments lists) are rewritten by `npm run build`; edit those in `tools/site.mjs`.
+`index.html` is written by hand: change the bio and the papers directly. Only the parts between `<!-- gen:name -->` and `<!-- /gen:name -->` (the Notes and Experiments lists, the footer) are rewritten by `npm run build`; edit those in `tools/site.mjs`.
 
-To add a paper, copy an `<article class="pub-row">` block. Add `is-highlight` to its class to put it on the tinted background.
+To add a paper, copy one `<li>` of the publications list. Put `<mark>` around the title of a selected paper to highlight it.
 
 ## 6. Where things live
 
 | Path                                               | What it is                                                                |
 | -------------------------------------------------- | ------------------------------------------------------------------------- |
 | `assets/site.css`                                  | The whole design: colours, type, every component. Tokens are at the top.  |
-| `assets/site.js`                                   | Mobile menu, contents highlight, copy buttons, image zoom.                |
+| `assets/site.js`                                   | Mobile menu, theme switch, contents highlight, copy buttons, image zoom.  |
 | `tools/site.mjs`                                   | The generator: page shell, top bar, footer, lists, article template.      |
 | `assets/charts.mjs`                                | The chart drawing, shared by the build and the page.                      |
 | `assets/anim.mjs`, `assets/anim/`                  | Animated figures: the loader and kit, and one module per note.            |
