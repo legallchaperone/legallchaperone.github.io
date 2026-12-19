@@ -76,13 +76,6 @@ function fmtRange(start, end) {
   return `${fmtDate(start, { year: !sameYear })} – ${fmtDate(end)}`;
 }
 
-/** "november 28, 2026", as the column pages write a date. */
-const MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-function fmtLongDate(iso) {
-  const [, y, m, d] = ISO_DATE.exec(iso);
-  return `${MONTH_NAMES[Number(m) - 1]} ${Number(d)}, ${y}`;
-}
-
 function fmtDateZh(iso, { year = true } = {}) {
   const [, y, m, d] = ISO_DATE.exec(iso);
   return `${year ? `${y} 年 ` : ""}${Number(m)} 月 ${Number(d)} 日`;
@@ -102,11 +95,6 @@ const isBi = (e) => Boolean(e.zhFile);
 const text = (e, field) => (isBi(e) && e[`${field}_zh`] ? L({ en: e[field], zh: e[`${field}_zh`] }) : escapeHtml(e[field]));
 const dateText = (e) => {
   const en = e.kind === "experiments" ? fmtRange(e.date, e.end) : fmtDate(e.date);
-  return isBi(e) ? L({ en, zh: e.kind === "experiments" ? fmtRangeZh(e.date, e.end) : fmtDateZh(e.date) }) : en;
-};
-/** The same for a column page: a note's date in words, an experiment's dates short enough for one line. */
-const longDateText = (e) => {
-  const en = e.kind === "experiments" ? fmtRange(e.date, e.end).toLowerCase() : fmtLongDate(e.date);
   return isBi(e) ? L({ en, zh: e.kind === "experiments" ? fmtRangeZh(e.date, e.end) : fmtDateZh(e.date) }) : en;
 };
 /** Set the page language before the first paint, from the reader's last choice. */
@@ -278,19 +266,6 @@ function citationFor(entry) {
 }`;
 }
 
-/** Minutes to read a note, from the words of its English text without maths, code and markup (agent, 2026-12-18). */
-function readingMinutes(md) {
-  const prose = md
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/\$\$[\s\S]*?\$\$/g, " ")
-    .replace(/\\\[[\s\S]*?\\\]/g, " ")
-    .replace(/\\\(.*?\\\)/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\]\([^)]*\)/g, "] ");
-  const words = prose.match(/[\p{L}\p{N}][\p{L}\p{N}'’.-]*/gu) ?? [];
-  return Math.max(1, Math.round(words.length / 200));
-}
-
 async function renderBody(entry, ctx) {
   const c = COLLECTIONS[entry.kind];
   const names = { en: `${c.sources}/${entry.file}`, zh: entry.zhFile && `${c.sources}/${entry.zhFile}` };
@@ -305,8 +280,7 @@ async function renderBody(entry, ctx) {
     checkRecord(exp.record, names.record);
   }
   const citation = exp || entry.cite ? citationFor(entry) : null;
-  const minutes = exp ? null : readingMinutes(await read(names.en));
-  return { ...assembleArticle({ en, zh, names, exp, citation }), minutes };
+  return assembleArticle({ en, zh, names, exp, citation });
 }
 
 // ---------- shared parts ----------
@@ -320,7 +294,7 @@ function headerHtml(active, ctx) {
     ["notes", "/notes/", "Notes"],
     ["courses", "/courses/", "Courses"],
     ...(ctx.experiments.length ? [["experiments", "/experiments/", "Experiments"]] : []),
-  ];
+  ].filter(([key]) => !OFF_SITE.has(key));
   const links = items.map(([key, href, label]) => `<a href="${href}"${key === active ? ' class="active" aria-current="page"' : ""}>${label}</a>`);
   return `<header class="topbar">
   <div class="topbar-inner">
@@ -358,104 +332,55 @@ const metaHtml = (e) => {
 const linkAttrs = (href) => (/^https?:/.test(href) ? ` href="${escapeHtml(href)}" target="_blank" rel="noopener"` : ` href="${escapeHtml(href)}"`);
 const thumbHtml = (e) =>
   `<a class="tile-thumb" href="${e.href}" tabindex="-1" aria-hidden="true">${e.thumb ? `<img src="${escapeHtml(e.thumb)}" alt="" loading="lazy" decoding="async" />` : ""}</a>`;
+const descHtml = (e, indent) => (e.description ? `\n${indent}<p class="post-desc">${text(e, "description")}</p>` : "");
 
-// ---------- column pages ----------
-// The home page, the notes list and the notes are one serif column with no top bar (owner, 2026-12-18: this look for
-// the home page and the notes). Courses and experiments keep headerHtml and footerHtml above. A page written by hand
-// opts in with <html class="column">; articlePage does it for every note. The styles are section 4 of assets/site.css.
-
-const COLUMN_FONT = '<link rel="preload" href="/assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />';
-const SANS_FONT = '<link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />';
-/** Set dark before the first paint: the reader's own pick, else the system setting. The hand-written pages carry a copy. */
-const THEME_SCRIPT = `<script>try{var t=localStorage.getItem("theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>`;
-
-const icon = (body) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
-const solidIcon = (body) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${body}</svg>`;
-const ICONS = {
-  back: icon('<path d="M19 12H5M12 19l-7-7 7-7"/>'),
-  email: icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>'),
-  cv: icon('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),
-  github: solidIcon(
-    '<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>'
-  ),
-  x: solidIcon(
-    '<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>'
-  ),
-  courses: icon('<path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/>'),
-  experiments: icon('<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/>'),
-  rss: icon('<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>'),
-  sun: icon(
-    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
-  ),
-  moon: icon('<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>'),
-};
-const ARROW = `<svg class="col-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
-
-function columnFooterHtml(ctx) {
-  const links = [
-    ["email", `mailto:${SITE.email}`],
-    ["cv", SITE.cv],
-    ["github", "https://github.com/legallchaperone"],
-    ["x", "https://x.com/WenxinChen06", "x.com"],
-    ["courses", "/courses/"],
-    ...(ctx.experiments.length ? [["experiments", "/experiments/"]] : []),
-    ["rss", "/feed.xml"],
-  ].filter(([key]) => !OFF_SITE.has(key));
-  const items = links.map(([key, href, label = key]) => `<li><a${linkAttrs(href)}>${ICONS[key]}${label}</a></li>`);
-  return `<footer class="col-foot">
-  <ul>
-    ${items.join("\n    ")}
-    <li><button class="theme-switch" type="button" aria-label="Switch between light and dark"><span class="to-light">${ICONS.sun}light</span><span class="to-dark">${ICONS.moon}dark</span></button></li>
-  </ul>
-  <p class="col-credit">© ${new Date().getFullYear()} ${SITE.name} · design inspired by <a href="https://www.kevintlu.com/" target="_blank" rel="noopener">Kevin Lu</a></p>
-</footer>`;
-}
-
-/** One line of a column list: the title, then the date on the right. `i` is its turn in the page's arrival. */
-function columnRow(e, i, under = "") {
-  const tag = e.template ? "Template" : e.tag;
-  const tags = `${tag ? ` <span class="tag">${escapeHtml(tag)}</span>` : ""}${e.draft && !e.template ? ` ${draftTag(e)}` : ""}`;
-  return `  <li class="col-in" style="--i: ${i}">
-    <a class="col-row" href="${escapeHtml(e.href)}"><span class="col-title">${text(e, "title")}${tags}</span><span class="col-when">${longDateText(e)}${ARROW}</span></a>${under}
-  </li>`;
-}
-
-/** Home: the latest notes, one line each. Their turn in the arrival follows the rows written by hand in index.html. */
+/** Home: the latest posts, two to a row. */
 function homePostsHtml(posts) {
   if (!posts.length) return `<p class="list-empty">No notes yet.</p>`;
-  return `<ul class="col-list">\n${posts
-    .slice(0, 6)
-    .map((p, k) => columnRow(p, 12 + k))
-    .join("\n")}\n</ul>`;
+  const cards = posts.slice(0, 6).map(
+    (p) => `  <article class="post-card">
+    ${metaHtml(p)}
+    <h3 class="post-title"><a href="${p.href}">${text(p, "title")}</a></h3>${descHtml(p, "    ")}
+  </article>`
+  );
+  return `<div class="post-grid">\n${cards.join("\n")}\n</div>`;
 }
 
 /** Home: the experiments section, left out entirely until there is something to show. */
 function homeExperimentsHtml(exps) {
   if (!exps.length) return "";
-  return `<section class="col-sec" id="experiments" aria-labelledby="experiments-h">
-  <h2 class="col-label" id="experiments-h">experiments</h2>
-  <ul class="col-list">
-${exps
-  .slice(0, 6)
-  .map((e, k) => columnRow(e, 18 + k))
-  .join("\n")}
-  </ul>
-  <p class="col-more"><a href="/experiments/">all experiments</a></p>
+  const tiles = exps.slice(0, 6).map(
+    (e) => `      <article class="tile${e.template ? " is-template" : ""}">
+        ${thumbHtml(e)}
+        ${metaHtml(e).replace("post-meta", "tile-meta")}
+        <h3 class="tile-title"><a href="${e.href}">${text(e, "title")}</a></h3>
+      </article>`
+  );
+  return `<section class="journal" id="experiments">
+  <div class="page">
+    <div class="sec-head">
+      <h2 class="sec-title">Experiments</h2>
+      <a class="sec-more" href="/experiments/">All experiments</a>
+    </div>
+    <div class="card-grid">
+${tiles.join("\n")}
+    </div>
+  </div>
 </section>`;
 }
 
-/** Notes index: one row per note with its summary, and any extra links under that. */
+/** Notes index: one row per note, with Read and any extra links. */
 function postListHtml(posts) {
   if (!posts.length) return `<p class="list-empty">No notes yet.</p>`;
-  const rows = posts.map((p, k) => {
-    const desc = p.description ? `\n    <p class="col-desc">${text(p, "description")}</p>` : "";
-    const links = p.links?.length
-      ? `\n    <p class="col-links">${p.links.map((l) => `<a${linkAttrs(l.url)}>${escapeHtml(l.label)}</a>`).join("")}</p>`
-      : "";
-    return columnRow(p, 3 + k, desc + links);
+  const rows = posts.map((p) => {
+    const links = [{ label: "Read", url: p.href }, ...(p.links || [])];
+    return `  <article class="post-row">
+    ${metaHtml(p)}
+    <h3 class="post-title"><a href="${p.href}">${text(p, "title")}</a></h3>${descHtml(p, "    ")}
+    <div class="post-links">${links.map((l) => `<a${linkAttrs(l.url)}>${escapeHtml(l.label)}</a>`).join("")}</div>
+  </article>`;
   });
-  return `<ul class="col-list is-loose">\n${rows.join("\n")}\n</ul>`;
+  return `<div class="post-list">\n${rows.join("\n")}\n</div>`;
 }
 
 /** Experiments index: a card is its picture, dates and title, with no text under them. */
@@ -564,7 +489,6 @@ function articlePage(entry, ctx, body, backlinks) {
   const c = COLLECTIONS[entry.kind];
   const { toc, bilingual } = body;
   const isExp = entry.kind === "experiments";
-  const column = !isExp; // a note is a column page
   const hasToc = isExp || toc.length >= 3;
   const nav = hasToc ? tocHtml(toc, { sub: isExp }) : { bar: "", rail: "" };
   const tr = (en, zh) => (bilingual ? L({ en, zh }) : en);
@@ -578,19 +502,11 @@ function articlePage(entry, ctx, body, backlinks) {
   const toggle = bilingual
     ? `<div class="ar-lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>`
     : "";
-  const tags = `${tag ? `<span class="tag">${escapeHtml(tag)}</span>` : ""}${draftTag(entry)}${toggle}`;
-  const head = column
-    ? `<a class="col-back" href="/${c.dir}/">${ICONS.back}${tr("notes", "笔记")}</a>
-<h1>${text(entry, "title")}</h1>
-<div class="ar-eyebrow"><span>${longDateText(entry)}</span><span aria-hidden="true">·</span><span>${tr(`${body.minutes} min read`, `约 ${body.minutes} 分钟`)}</span>${tags}</div>`
-    : `<div class="ar-crumb"><b><a href="/${c.dir}/">${tr(c.label, c.labelZh)}</a></b><span>›</span><span>${text(entry, "title")}</span></div>
-<div class="ar-eyebrow"><span>${dateText(entry)}</span>${tags}</div>
-<h1>${text(entry, "title")}</h1>${standfirst}`;
   const sources = [entry.file, entry.zhFile].filter(Boolean).map((f) => `${c.sources}/${f}`);
   if (isExp) sources.push(`experiments/data/${entry.slug}.*.json`);
 
   return `<!doctype html>
-<html lang="en"${column ? ' class="column"' : ""}>
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -607,17 +523,20 @@ function articlePage(entry, ctx, body, backlinks) {
 <link rel="icon" href="/favicon.ico?v=20260822" sizes="any" />
 <link rel="icon" href="/assets/img/favicon.png?v=20260822" type="image/png" />
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
-${column ? COLUMN_FONT : SANS_FONT}${html.includes('class="katex') ? `\n<link rel="stylesheet" href="/assets/katex/katex.min.css?v=${ctx.katexVersion}" />` : ""}
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />${html.includes('class="katex') ? `\n<link rel="stylesheet" href="/assets/katex/katex.min.css?v=${ctx.katexVersion}" />` : ""}
 <link rel="stylesheet" href="/assets/site.css" />
-${LANG_SCRIPT}${column ? `\n${THEME_SCRIPT}` : ""}
+${LANG_SCRIPT}
 </head>
 <!-- Generated by ${GENERATOR} from ${sources.join(", ")}. Edit those, then run \`npm run build\`. -->
 <body data-active="${c.dir}"${hasToc ? " data-sidenav" : ""}>
-<a class="skip-link" href="#main">Skip to content</a>${column ? "" : `\n${headerHtml(c.dir, ctx)}`}
+<a class="skip-link" href="#main">Skip to content</a>
+${headerHtml(c.dir, ctx)}
 <main>
 <div class="ar-page">
 <div class="ar-head" id="main" tabindex="-1">
-${head}
+<div class="ar-crumb"><b><a href="/${c.dir}/">${tr(c.label, c.labelZh)}</a></b><span>›</span><span>${text(entry, "title")}</span></div>
+<div class="ar-eyebrow"><span>${dateText(entry)}</span>${tag ? `<span class="tag">${escapeHtml(tag)}</span>` : ""}${draftTag(entry)}${toggle}</div>
+<h1>${text(entry, "title")}</h1>${standfirst}
 </div>
 ${nav.bar}
 <div class="ar-main">
@@ -627,7 +546,7 @@ ${html}
 </div>
 </div>
 </main>
-${column ? columnFooterHtml(ctx) : footerHtml()}
+${footerHtml()}
 <script src="/assets/site.js" defer></script>${html.includes('class="viz-data"') ? '\n<script type="module" src="/assets/charts.mjs"></script>' : ""}${html.includes("data-anim=") ? '\n<script type="module" src="/assets/anim.mjs"></script>' : ""}
 </body>
 </html>
@@ -771,7 +690,7 @@ export async function buildSite({ drafts = false } = {}) {
     const active = /<body[^>]*\bdata-active="([\w-]+)"/.exec(page)?.[1] ?? "";
     const regions = {
       header: headerHtml(active, ctx),
-      footer: /<html[^>]*\bclass="column"/.test(page) ? columnFooterHtml(ctx) : footerHtml(),
+      footer: footerHtml(),
       "home-posts": homePostsHtml(blog),
       "home-experiments": homeExperimentsHtml(onSite),
       "post-list": postListHtml(blog),

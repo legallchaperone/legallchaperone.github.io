@@ -1,21 +1,19 @@
 /* ============================================================
    Wenxin Chen — site stylesheet
-   Two looks. The home page and the notes are column pages: one serif column, light or dark (section 4).
-   Courses and experiments keep the shell of section 3, one sans family in Google GM2 blue and greys, light only,
-   with the tokens of section 7 for a Notion-like page at high contrast. That shell follows wenhaochai.com and the
-   column follows kevintlu.com (each credited in its footer); this file is written from measurements of those designs.
+   One sans family, left-aligned blocks, sections set apart by space, Google GM2 blue and greys, light theme only.
+   Notes and experiments redefine the tokens for a Notion-like page at high contrast (section 7).
+   The look follows wenhaochai.com (credited in the footer); this file is written from measurements of that design.
 
    Contents
-     1. Fonts and tokens                5. Lists: posts, thumbnails, tags
-     2. Base                            6. Index pages (courses, experiments)
-     3. Shell: topbar, footer           7. Article pages (notes and experiments)
-     4. Column pages: home and notes    8. Motion, scrollbars, print
+     1. Fonts and tokens          5. Lists: log, posts, tiles, publications
+     2. Base                      6. Index pages (page hero, year lists)
+     3. Shell: topbar, footer     7. Article pages (blog posts and experiments)
+     4. Home: hero and sections   8. Motion, scrollbars, print
    ============================================================ */
 
 /* ---------- 1. Fonts and tokens ---------- */
 
-/* Self-hosted variable woff2 (SIL OFL, licence texts in assets/fonts/): Hanken Grotesk for text, Google Sans Code for code,
-   Source Serif 4 for the column pages. */
+/* Self-hosted variable woff2 (SIL OFL, licence texts in assets/fonts/): Hanken Grotesk for text, Google Sans Code for code. */
 @font-face {
   font-family: "Hanken Grotesk";
   font-style: normal;
@@ -72,47 +70,6 @@
   font-weight: 300 800;
   font-display: swap;
   src: url("fonts/google-sans-code-latin-wght-normal.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* Source Serif 4 for the home page and the notes, with its optical sizes (agent, 2026-12-18) */
-@font-face {
-  font-family: "Source Serif 4";
-  font-style: normal;
-  font-weight: 200 900;
-  font-display: swap;
-  src: url("fonts/source-serif-4-latin-ext-opsz-normal.woff2") format("woff2");
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Source Serif 4";
-  font-style: normal;
-  font-weight: 200 900;
-  font-display: swap;
-  src: url("fonts/source-serif-4-latin-opsz-normal.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Source Serif 4";
-  font-style: italic;
-  font-weight: 200 900;
-  font-display: swap;
-  src: url("fonts/source-serif-4-latin-ext-opsz-italic.woff2") format("woff2");
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Source Serif 4";
-  font-style: italic;
-  font-weight: 200 900;
-  font-display: swap;
-  src: url("fonts/source-serif-4-latin-opsz-italic.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
@@ -177,99 +134,6 @@
   --max: 1180px;
   --gutter: clamp(20px, 4vw, 56px);
   color-scheme: light;
-}
-
-/* Column pages, section 4: the home page and the notes. Black on white, or white on black when the reader's system or
-   the switch in the footer says dark; <html class="column dark"> is set before the first paint. Here --accent is the
-   strongest ink, not a colour. Dark is for screens only, so a page always prints on white. */
-html.column {
-  --paper-2: #fafafa;
-  --paper-3: #f5f5f5;
-  --ink: #262626;
-  --ink-2: #404040;
-  --ink-3: #525252;
-  --rule: #d4d4d4;
-  --rule-2: #e5e5e5;
-
-  --accent: #000000;
-  --accent-hover: #000000;
-  --accent-soft: #f5f5f5;
-  --link-line: #d4d4d4;
-  --live: #2f6bbf;
-
-  --mint: #000000;
-  --mint-2: #2f6bbf; /* selected text */
-  --mint-ink: #ffffff;
-  --tint: #f5f5f5;
-  --tint-ink: #000000;
-
-  --foot-ink: #525252;
-  --icon: #737373;
-  --marker: rgba(250, 204, 21, 0.38);
-  --umich: #00274c;
-  --sjtu: #a6192e;
-
-  --code-ink: var(--ink);
-  --tok-c: #525252;
-  --tok-s: #085c40;
-  --tok-n: #6c2bb3;
-  --tok-k: #104aab;
-
-  --ch-s1: #2167d8;
-  --ch-s2: #de4a12;
-  --ch-s3: #108a6a;
-  --ch-s4: #b4419b;
-  --ch-ref: #737373;
-  --ch-axis: var(--ink);
-
-  --round: 4px;
-  --corner: 4px;
-
-  /* "Source Serif 4", self-hosted; Chinese falls to the system's own serif */
-  --font-sans: "Source Serif 4", Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-}
-@media screen {
-  html.column.dark {
-    --paper: #000000;
-    --paper-2: #0a0a0a;
-    --paper-3: #171717;
-    --ink: #e5e5e5;
-    --ink-2: #d4d4d4;
-    --ink-3: #a3a3a3;
-    --rule: #404040;
-    --rule-2: #262626;
-
-    --accent: #ffffff;
-    --accent-hover: #ffffff;
-    --accent-soft: #171717;
-    --link-line: #525252;
-    --live: #8fafd4;
-
-    --mint: #ffffff;
-    --mint-2: #8fafd4;
-    --mint-ink: #000000;
-    --tint: #171717;
-    --tint-ink: #ffffff;
-
-    --foot-ink: #d4d4d4;
-    --icon: #525252;
-    --marker: rgba(250, 204, 21, 0.24);
-    --umich: #ffcb05;
-    --sjtu: #e67c85; /* lightened to 7:1 on black (agent, 2026-12-18) */
-
-    --tok-c: #a3a3a3;
-    --tok-s: #86efac;
-    --tok-n: #d8b4fe;
-    --tok-k: #93c5fd;
-
-    --ch-s1: #6ea8fe;
-    --ch-s2: #ff8c5a;
-    --ch-s3: #3dd6a8;
-    --ch-s4: #ea86d8;
-    --ch-ref: #a3a3a3;
-    color-scheme: dark;
-  }
 }
 
 /* ---------- 2. Base ---------- */
@@ -372,8 +236,11 @@ html[data-lang="zh"] [lang="en"] {
 }
 
 /* The one link style for running text: ink on a light blue underline, blue on hover. */
+.hero-bio a,
 .prose a,
+.log a,
 .post-desc a,
+.pub-desc a,
 .page-hero .lede a,
 .ar-main a {
   color: var(--ink);
@@ -383,8 +250,11 @@ html[data-lang="zh"] [lang="en"] {
     color 0.15s,
     border-color 0.15s;
 }
+.hero-bio a:hover,
 .prose a:hover,
+.log a:hover,
 .post-desc a:hover,
+.pub-desc a:hover,
 .page-hero .lede a:hover,
 .ar-main a:hover {
   color: var(--accent);
@@ -649,589 +519,345 @@ footer.foot {
   color: var(--deep-muted);
 }
 
-/* ---------- 4. Column pages: home and notes ---------- */
+/* ---------- 4. Home ---------- */
 
-/* The home page, the notes list and every note are one 512px column in a serif face, with a dark theme
-   (owner, 2026-12-18: this look for the home page and the notes; it replaces the portrait home page, and the
-   Notion-like look of 2026-11-25 for notes). It is after kevintlu.com, credited in the footer.
-   A page opts in with <html class="column">; its tokens are at the end of section 1. Courses, experiments and the
-   editor do not carry the class and keep their look (agent, 2026-12-18: the owner named the home page and the notes). Text stays at 7:1 or more on its fill (agent, 2026-12-18:
-   carried over from the notes of 2026-11-25). */
+section.journal {
+  padding: clamp(56px, 8vw, 96px) 0 0;
+  position: relative;
+}
+section.journal:last-of-type {
+  padding-bottom: clamp(72px, 9vw, 112px);
+}
+section.journal#hero {
+  padding-top: clamp(40px, 6vw, 72px);
+}
 
-html.column {
-  background: var(--paper);
+.hero-grid {
+  display: grid;
+  grid-template-columns: clamp(220px, 25vw, 290px) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: stretch;
 }
-.column body {
-  display: block;
-  min-height: 0;
-  max-width: 576px;
-  margin: 0 auto;
-  padding: 96px 32px 64px;
-  /* the contents rail and the wide figures sit outside the column */
-  overflow: visible;
-  color: var(--accent);
-  line-height: 24px;
+/* the text comes first in the source; the portrait column sits on the left */
+.hero-grid > .aside {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
 }
-.column ::selection {
-  color: var(--mint-ink);
+.hero-grid > div:first-child {
+  grid-column: 2;
+  grid-row: 1;
 }
-.column :focus-visible {
-  outline-color: var(--live);
-}
-.column h1 {
-  margin: 0;
-  font-size: 24px;
-  line-height: 32px;
+.hero-name {
   font-weight: 600;
-  letter-spacing: -0.05em;
-  color: var(--accent);
+  font-size: clamp(34px, 4.6vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  margin: 0 0 24px;
+  color: var(--ink);
 }
-
-/* the one underline for links in running text */
-.col-bio a,
-.col-links a,
-.col-more a,
-.col-credit a,
-.column .ar-main a {
-  padding: 0;
-  border-bottom: 0;
-  background: none;
-  text-decoration: underline;
-  text-decoration-color: var(--link-line);
-  text-decoration-thickness: 0.1em;
-  text-underline-offset: 4px;
-  transition:
-    color 0.2s,
-    text-decoration-color 0.2s;
+.hero-bio {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 660px;
+  margin: 0;
 }
-.col-bio a:hover,
-.col-links a:hover,
-.col-more a:hover,
-.col-credit a:hover,
-.column .ar-main a:hover {
-  background: none;
-  color: var(--accent);
-  text-decoration-color: currentColor;
+.hero-bio p {
+  margin: 0 0 16px;
 }
-
-/* header, sections, footer */
-.col-main {
-  display: flex;
-  flex-direction: column;
-  gap: 64px;
+.hero-bio p:last-child {
+  margin-bottom: 0;
 }
-.col-head {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+/* News under the bio, so the text column runs as long as the portrait column */
+.hero-news {
+  max-width: 660px;
+  margin-top: 36px;
 }
-.col-back {
+.avatar-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--paper-2);
+  overflow: hidden;
+  border-radius: 8px;
+}
+.avatar-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dock {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 14px;
+}
+.dock a {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
-  gap: 4px;
-  font-size: 14px;
-  line-height: 20px;
-  transition: color 0.2s;
+  justify-content: center;
+  min-width: 0;
+  height: 40px;
+  border-radius: 8px;
+  color: var(--ink-3);
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
-.col-back:hover {
-  color: var(--accent);
+.dock a:hover {
+  color: var(--ink);
+  background: var(--paper-3);
 }
-.col-back svg {
-  width: 12px;
-  height: 12px;
+.dock svg {
+  width: 17px;
+  height: 17px;
 }
-.col-bio {
+.dock .dock-text {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-3);
+  text-align: center;
+  line-height: 1;
+}
+.dock .dock-text:hover {
+  color: var(--ink);
+}
+.hero-aff {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 28px 0 0;
+  display: grid;
+  gap: 14px;
+}
+.hero-aff li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hero-aff img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex: none;
+}
+.hero-aff span {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-.col-bio p,
-.col-lede {
-  margin: 0;
-}
-/* a university in its own colour; the underline waits for the pointer */
-.col-bio a.col-inst {
-  color: var(--inst);
-  text-decoration-color: transparent;
-}
-.col-bio a.col-inst:hover {
-  color: var(--inst);
-  text-decoration-color: currentColor;
-}
-.col-umich {
-  --inst: var(--umich);
-}
-.col-sjtu {
-  --inst: var(--sjtu);
-}
-.col-sec {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.col-label {
-  margin: 0;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 400;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.35;
   color: var(--ink-3);
 }
-.col-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.hero-aff b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
 }
-.col-list.is-loose {
-  gap: 24px;
+@media (max-width: 860px) {
+  .hero-grid {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "avatar name"
+      "dock dock"
+      "bio bio"
+      "news news";
+    column-gap: clamp(18px, 5vw, 28px);
+    row-gap: 0;
+    align-items: center;
+  }
+  .hero-grid > div:first-child,
+  .hero-grid > .aside {
+    display: contents;
+  }
+  .hero-aff {
+    display: none;
+  }
+  .avatar-frame {
+    grid-area: avatar;
+    width: clamp(88px, 24vw, 128px);
+  }
+  .hero-name {
+    grid-area: name;
+    margin: 0;
+  }
+  .dock {
+    grid-area: dock;
+    margin-top: 20px;
+    max-width: 290px; /* a short row of links stays together instead of spreading across the page */
+  }
+  .hero-bio {
+    grid-area: bio;
+    margin-top: 20px;
+  }
+  .hero-news {
+    grid-area: news;
+    margin-top: 32px;
+  }
+}
+@media (max-width: 600px) {
+  .hero-bio {
+    font-size: 17px;
+  }
 }
 
-/* a row: title left, date or venue right; under the pointer the right side slides over and an arrow comes in */
-.col-row {
+.sec-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
-.col-title {
-  color: var(--ink);
-  letter-spacing: -0.025em;
-  transition: color 0.2s;
-}
-.col-when {
-  position: relative;
-  flex-shrink: 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-  transition:
-    transform 0.3s ease-out,
-    color 0.3s ease-out;
-}
-.col-arrow {
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  margin-left: 6px;
-  opacity: 0;
-  filter: blur(3px);
-  transform: translate(-8px, -50%);
-  transition: all 0.3s ease-out;
-}
-.col-row:is(:hover, :focus-visible) :is(.col-title, .col-when) {
-  color: var(--accent);
-}
-.col-row:is(:hover, :focus-visible) .col-when {
-  transform: translateX(-20px);
-}
-.col-row:is(:hover, :focus-visible) .col-arrow {
-  opacity: 1;
-  filter: none;
-  transform: translate(0, -50%);
-}
-.col-desc,
-.col-authors,
-.col-links,
-.col-legend,
-.col-more,
-.col-credit {
+.sec-title {
+  font-weight: 600;
+  font-size: clamp(25px, 2.4vw, 30px);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   margin: 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-3);
 }
-.col-desc,
-.col-authors,
-.col-links {
-  margin-top: 4px;
-}
-.col-authors b {
+.sec-more {
+  flex: none;
+  font-size: 15px;
   font-weight: 600;
   color: var(--accent);
   white-space: nowrap;
+  transition: color 0.15s;
 }
-.col-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+.sec-more:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-/* a selected paper */
-.column mark {
-  color: inherit;
-  background: linear-gradient(transparent 58%, var(--marker) 58%);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-.col-foot {
-  margin-top: 64px;
-}
-.col-foot ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--foot-ink);
-}
-.col-foot li a,
-.col-foot button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 24px;
-  transition: color 0.2s;
-}
-.col-foot button {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-.col-foot li a:hover,
-.col-foot button:hover {
-  color: var(--accent);
-}
-.col-foot li svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--icon);
-}
-.col-foot .col-credit {
-  margin-top: 24px;
-}
-/* the button names the theme it switches to */
-.to-light,
-.to-dark {
-  display: contents;
-}
-html:not(.dark) .to-light,
-html.dark .to-dark {
-  display: none;
+@media (max-width: 360px) {
+  .sec-head {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
 }
 
-/* a note: the article components of section 7 in this face and column */
-.column .ar-page {
-  max-width: none;
-  margin: 0;
-  padding: 0;
+/* running copy outside articles */
+.prose p {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  margin: 0 0 16px;
+  max-width: 66ch;
+}
+.prose p:last-child {
+  margin-bottom: 0;
+}
+.prose b,
+.prose strong {
+  font-weight: 600;
   color: var(--ink);
 }
-.column .ar-head {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.column .ar-head h1 {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 600;
-  letter-spacing: -0.05em;
-}
-.column .ar-head .col-back {
-  margin-bottom: 4px;
-}
-.column .ar-eyebrow {
-  flex-wrap: wrap;
-  gap: 0 8px;
-  min-height: 24px;
-  margin: 0;
-  line-height: 20px;
-  font-weight: 400;
-  color: var(--ink-3);
-}
-.column .ar-lang {
-  gap: 12px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  overflow: visible;
-}
-.column .ar-lang button {
-  padding: 0;
-  font-size: 14px;
-  line-height: inherit;
-  font-weight: 400;
-  color: var(--ink-3);
-  background: none;
-}
-.column .ar-lang button:hover {
-  color: var(--accent);
-}
-.column .ar-lang button[aria-pressed="true"] {
-  color: var(--accent);
-  background: none;
-  text-decoration: underline;
-  text-decoration-color: var(--link-line);
-  text-decoration-thickness: 0.1em;
-  text-underline-offset: 4px;
-}
-
-/* contents: a quiet bar under the title, and a list in the left margin once there is room for one */
-.column .ar-toc {
-  margin: 32px 0 0;
-  border-bottom-color: var(--rule);
-}
-.column .ar-toc a {
-  padding: 12px 0 9px;
-  color: var(--ink-3);
-}
-.column .ar-toc a:is(:hover, .active) {
-  color: var(--accent);
-}
-@media (min-width: 1200px) {
-  .column .ar-main {
-    position: relative;
-  }
-  .column .ar-side-rail {
-    display: block;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: calc(100% + 112px);
-    width: 184px;
-  }
-  .column .ar-side {
-    position: sticky;
-    top: 96px;
-    max-height: calc(100vh - 160px);
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
-  .column .ar-side ol {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    list-style: none;
-  }
-  .column .ar-side li {
-    margin: 0;
-  }
-  .column .ar-main .ar-side a {
-    display: block;
-    margin: 0;
-    padding: 4px 0;
-    border: 0;
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 400;
-    color: var(--ink-3);
-    text-decoration: none;
-  }
-  .column .ar-main .ar-side a:is(:hover, .active) {
-    color: var(--accent);
-  }
-  .column body[data-sidenav] .ar-toc {
-    display: none;
-  }
-}
-
-/* body copy */
-.column .ar-main > :first-child:not(.ar-side-rail),
-.column .ar-main > .ar-side-rail + * {
-  margin-top: 48px;
-}
-.column .ar-main :is(p, ul:not([class]), ol:not([class]), ul.backlinks, blockquote) {
-  line-height: 1.65;
-}
-.column .ar-main > :is(p, ul:not([class]), ol:not([class]), ul.backlinks, div[lang]),
-.column .ar-main > div[lang] > :is(p, ul:not([class]), ol:not([class])) {
-  margin-bottom: 20px;
-}
-.column .ar-main ul.backlinks {
-  margin-top: 0;
-  padding-left: 1.4em;
-}
-.column .ar-main :is(h2, h3, h4, strong) {
-  color: var(--accent);
-}
-.column .ar-main h2 {
-  margin: 48px 0 12px;
-  font-size: 20px;
-  line-height: 28px;
-  letter-spacing: -0.02em;
-}
-.column .ar-main h3 {
-  font-size: 17px;
-  line-height: 24px;
-}
-.column .ar-main h4 {
-  font-size: 16px;
-  line-height: 24px;
-}
-.column .ar-main :is(.hanchor, sup a, a.fn-ref, a.more-card) {
-  text-decoration: none;
-}
-.column .ar-main a.more-card {
-  padding: 18px;
-  border: 1px solid var(--rule);
-}
-.column .ar-main a.more-card:hover {
-  border-color: var(--accent);
-}
-.column .ar-main pre {
-  border: 1px solid var(--rule-2);
-  font-size: 13px;
-}
-.column .ar-main blockquote {
-  border-left: 2px solid var(--rule);
-}
-
-/* tables: a rule above, below and under the header, and faint lines between rows */
-.column .ar-main table {
-  border-top: 1px solid var(--accent);
-  border-bottom: 1px solid var(--accent);
-  font-size: 14px;
-  line-height: 20px;
-}
-.column .ar-main :is(th, td) {
-  padding: 8px 12px 8px 0;
-  border: 0;
-  border-bottom: 1px solid var(--rule-2);
-  background: none;
-}
-.column .ar-main th {
-  border-bottom-color: var(--accent);
-  font-size: 14px;
-  color: var(--accent);
-}
-.column .ar-main tbody tr:last-child td {
-  border-bottom: 0;
-}
-.column .ar-main :is(th, td):last-child {
-  padding-right: 0;
-}
-
-/* Pictures keep a white ground in both themes. An animated figure needs 560px and a few equations run past 512px,
-   so on a wide screen both may take more room than the text, centred on the column. */
-.column .ar-main img {
-  background: #fff;
-}
-.column .ar-main figure.viz,
-.column .ar-main > .katex-display,
-.column .ar-main > [lang] > .katex-display,
-.column .ar-main > p > .katex-display,
-.column .ar-main > [lang] > p > .katex-display {
-  --wide: min(680px, 100vw - 32px);
-  width: var(--wide);
-  max-width: none;
-  margin-left: calc((100% - var(--wide)) / 2);
-  margin-right: 0;
-}
-.column .ar-main figure.viz {
-  border-radius: 4px;
-}
-.column .ar-main figcaption {
-  line-height: 20px;
-}
-
-.column .article-foot {
-  margin-top: 48px;
-  padding-top: 16px;
-  border-top-color: var(--rule);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 400;
-}
-.column .ar-main .article-foot a {
-  color: var(--ink-3);
-  text-decoration: none;
-}
-.column .ar-main .article-foot a:hover {
-  color: var(--accent);
-}
-
-/* arrival: each block comes up out of a blur, one after another */
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes col-rise {
-    from {
-      opacity: 0;
-      filter: blur(7px);
-      transform: translateY(8px);
-    }
-  }
-  .col-in,
-  .column .ar-head > *,
-  .column .ar-toc,
-  .column .ar-main > :nth-child(-n + 7):not(.ar-side-rail) {
-    animation: col-rise 0.5s cubic-bezier(0.15, 0, 0.1, 1) backwards;
-    animation-delay: calc(var(--i, 0) * 45ms);
-  }
-  .column .ar-head > :nth-child(2) {
-    --i: 1;
-  }
-  .column .ar-head > :nth-child(3) {
-    --i: 2;
-  }
-  .column .ar-toc {
-    --i: 3;
-  }
-  .column .ar-main > :nth-child(2) {
-    --i: 4;
-  }
-  .column .ar-main > :nth-child(3) {
-    --i: 5;
-  }
-  .column .ar-main > :nth-child(4) {
-    --i: 6;
-  }
-  .column .ar-main > :nth-child(5) {
-    --i: 7;
-  }
-  .column .ar-main > :nth-child(6) {
-    --i: 8;
-  }
-  .column .ar-main > :nth-child(7) {
-    --i: 9;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .col-when,
-  .col-arrow {
-    transition: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .column body {
-    padding: 64px 16px 40px;
-  }
-  .col-main {
-    gap: 48px;
-  }
-}
-/* on a phone the date or venue sits above the title */
-@media (max-width: 480px) {
-  .col-row {
-    flex-direction: column;
-    gap: 0;
-  }
-  .col-when {
-    order: -1;
-  }
-  .col-row:is(:hover, :focus-visible) .col-when {
-    transform: none;
-  }
-  .col-arrow {
-    display: none;
-  }
+.sec-lede {
+  margin: -8px 0 8px;
 }
 
 /* ---------- 5. Lists ---------- */
 
-/* Entries as rows, on the courses and experiments index pages. */
+/* A dated log: news, education, honours. */
+.log {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.log li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 20px;
+  padding: 10px 0;
+  align-items: baseline;
+  font-size: 16px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.log li > span:last-of-type {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.log .date {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.log li.year-start {
+  border-top: 1px solid var(--rule-2);
+  margin-top: 8px;
+  padding-top: 18px;
+}
+@media (max-width: 600px) {
+  .log li {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+    padding: 9px 0;
+  }
+  .log li > span:last-of-type {
+    font-size: 15px;
+  }
+}
+/* a long log on the home page folds; site.js adds the button */
+.log.is-collapsed {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent);
+}
+.log-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  background: var(--mint);
+  border: 0;
+  border-radius: 50px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mint-ink);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.log-toggle:hover {
+  background: var(--mint-2);
+}
+
+/* The CV block on the home page: four short logs in two columns. */
+.cv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 5vw, 72px);
+  row-gap: 44px;
+}
+.cv-block h3 {
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin: 0 0 6px;
+}
+.cv-block .log li {
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+@media (max-width: 860px) {
+  .cv-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 36px;
+  }
+}
+@media (max-width: 600px) {
+  .cv-block .log li {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+}
+
+/* Posts as rows (index pages) and as a two-column grid (home). */
 .post-row {
   padding: 24px 0;
   border-bottom: 1px solid var(--rule-2);
@@ -1271,29 +897,89 @@ html.dark .to-dark {
   color: var(--ink-2);
   margin: 0 0 12px;
 }
-.post-links {
+.post-links,
+.tile-links {
   display: flex;
   gap: 18px;
   flex-wrap: wrap;
 }
-.post-links a {
+.post-links a,
+.tile-links a {
   font-size: 15px;
   font-weight: 600;
   color: var(--accent);
   transition: color 0.15s;
 }
-.post-links a:hover {
+.post-links a:hover,
+.tile-links a:hover {
   color: var(--accent-hover);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(28px, 4vw, 56px);
+  row-gap: 40px;
+}
+.post-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.post-card .post-title {
+  font-size: 20px;
+  margin: 6px 0 6px;
+}
+.post-card .post-desc {
+  margin: 0;
+}
+.post-feature {
+  grid-column: 1 / -1;
+}
+.post-feature video,
+.post-feature img,
+.post-feature canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  border-radius: 8px;
+  margin-bottom: 28px;
+}
+@media (max-width: 640px) {
+  .post-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
+}
 .list-empty {
   font-size: 16px;
   color: var(--ink-3);
   margin: 0;
 }
 
+/* Tiles: a thumbnail over a few lines, in a grid (experiments on the home page). */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  column-gap: clamp(24px, 3vw, 40px);
+  row-gap: 0;
+}
+.tile {
+  border-bottom: 1px solid var(--rule-2);
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+.tile:hover .tile-title a {
+  color: var(--accent);
+}
 .tile-thumb {
   display: block;
   aspect-ratio: 16/10;
@@ -1311,6 +997,7 @@ html.dark .to-dark {
   display: block;
   transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
+.tile:hover .tile-thumb img,
 .exp-row:hover .tile-thumb img {
   transform: scale(1.03);
 }
@@ -1320,6 +1007,13 @@ html.dark .to-dark {
   letter-spacing: -0.01em;
   line-height: 1.25;
   margin: 0;
+}
+.tile-desc {
+  font-size: 15.5px;
+  color: var(--ink-2);
+  line-height: 1.6;
+  margin: 0;
+  flex: 1;
 }
 
 /* A small grey pill beside a date; the tinted one marks something of note. */
@@ -1371,32 +1065,94 @@ html.dark .to-dark {
   }
 }
 
-/* ---------- 6. Index pages ---------- */
-
-section.journal {
-  padding: clamp(56px, 8vw, 96px) 0 0;
-  position: relative;
+/* Publications: teaser left, citation right. The teaser keeps its own shape inside the 16:10 frame. */
+.pub-row {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: center;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule-2);
 }
-section.journal:last-of-type {
-  padding-bottom: clamp(72px, 9vw, 112px);
+.pub-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16/10;
+  padding: 10px;
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+  border-radius: 8px;
+  overflow: hidden;
 }
-
-/* running copy outside articles */
-.prose p {
-  font-size: 17px;
-  line-height: 1.65;
-  color: var(--ink-2);
-  margin: 0 0 16px;
-  max-width: 66ch;
+.pub-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
-.prose p:last-child {
-  margin-bottom: 0;
+.pub-row:hover .pub-thumb img {
+  transform: scale(1.03);
 }
-.prose b,
-.prose strong {
+.pub-row .post-title {
+  font-size: 20px;
+  margin: 6px 0 6px;
+}
+.pub-authors {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  margin: 0 0 8px;
+}
+.pub-authors b {
   font-weight: 600;
   color: var(--ink);
 }
+.pub-desc {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  margin: 0 0 10px;
+}
+.pub-row .post-links:empty {
+  display: none;
+}
+/* the highlighted paper sits on the pale blue tint */
+.pub-row.is-highlight {
+  margin: 0 -18px 0;
+  padding: 22px 18px;
+  background: var(--tint);
+  border-bottom-color: transparent;
+  border-radius: 12px;
+}
+.pub-row.is-highlight .pub-thumb {
+  border-color: transparent;
+}
+.pub-row.is-highlight + .pub-row {
+  margin-top: 4px;
+}
+mark.hl {
+  background: var(--tint);
+  color: inherit;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+@media (max-width: 720px) {
+  .pub-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+  .pub-thumb {
+    aspect-ratio: auto;
+    max-height: 220px;
+  }
+  .pub-thumb img {
+    height: auto;
+    max-height: 200px;
+  }
+}
+
+/* ---------- 6. Index pages ---------- */
 
 .page-hero {
   padding: clamp(40px, 6vw, 72px) 0 0;
@@ -1423,12 +1179,11 @@ section.journal:last-of-type {
 
 /* ---------- 7. Article pages ---------- */
 
-/* Experiments and courses read like a Notion page at high contrast: system type, near-black ink on white, grey fills,
+/* Notes and experiments read like a Notion page at high contrast: system type, near-black ink on white, grey fills,
    small corners, and ink instead of blue for every marker (owner, 2026-11-25: Notion plus high contrast for notes
-   and experiments; owner, 2026-12-18: notes now follow the column pages of section 4, which restyles the components
-   below for them). Only tokens change here, so the rules of this file stay shared. The editor at /edit/ keeps these
-   tokens too. Every text colour below is at least 7:1 on the fill it sits on. */
-body:is(.ed, [data-active="courses"], [data-active="experiments"]) main {
+   and experiments). Only tokens change here, so the rules of this file stay shared with the home page, which keeps
+   the tokens of section 1. Every text colour below is at least 7:1 on the fill it sits on. */
+body:is([data-active="notes"], [data-active="courses"], [data-active="experiments"]) main {
   --paper-2: #f7f6f3;
   --paper-3: #eeede9;
   --ink: #0d0d0d;
@@ -1484,7 +1239,7 @@ body:is(.ed, [data-active="courses"], [data-active="experiments"]) main {
   color: var(--ink);
 }
 /* with ink for an accent, the small links of a list row need a line to read as links */
-body:is(.ed, [data-active="courses"], [data-active="experiments"]) main .post-links a {
+body:is([data-active="notes"], [data-active="courses"], [data-active="experiments"]) main .post-links a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -2681,21 +2436,30 @@ body:is(.ed, [data-active="courses"], [data-active="experiments"]) main .post-li
 
 /* ---------- 8. Motion, scrollbars, print ---------- */
 
+.hero-name,
+.sec-title,
 .page-hero h1,
 .post-title,
 .tile-title {
   text-wrap: balance;
 }
+.hero-bio p,
 .page-hero .lede,
 .prose p,
-.post-desc {
+.post-desc,
+.pub-desc,
+.tile-desc,
+.log li > span:last-of-type {
   text-wrap: pretty;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   /* running-text links: the thin underline thickens from the left on hover */
+  .hero-bio a,
   .prose a,
+  .log a,
   .post-desc a,
+  .pub-desc a,
   .page-hero .lede a,
   .ar-main a {
     border-bottom: none;
@@ -2711,8 +2475,11 @@ body:is(.ed, [data-active="courses"], [data-active="experiments"]) main .post-li
       background-size 0.28s cubic-bezier(0.2, 0.7, 0.3, 1),
       color 0.15s;
   }
+  .hero-bio a:hover,
   .prose a:hover,
+  .log a:hover,
   .post-desc a:hover,
+  .pub-desc a:hover,
   .page-hero .lede a:hover,
   .ar-main a:hover {
     background-size:
@@ -2743,7 +2510,9 @@ body:is(.ed, [data-active="courses"], [data-active="experiments"]) main .post-li
     background-size: 100% 2px;
   }
   /* blue action links and titles: same idea in the text colour */
+  .sec-more,
   .post-links a,
+  .tile-links a,
   .post-title a,
   .tile-title a {
     text-decoration: none;
@@ -2759,7 +2528,9 @@ body:is(.ed, [data-active="courses"], [data-active="experiments"]) main .post-li
   .tile-title a {
     background-size: 0 1px;
   }
-  .post-links a:hover {
+  .sec-more:hover,
+  .post-links a:hover,
+  .tile-links a:hover {
     text-decoration: none;
     background-size: 100% 2px;
   }
@@ -2768,10 +2539,12 @@ body:is(.ed, [data-active="courses"], [data-active="experiments"]) main .post-li
     text-decoration: none;
     background-size: 100% 1px;
   }
+  .log-toggle,
   .pre-copy {
     transition-property: color, border-color, background, transform, opacity;
     transition-duration: 0.15s;
   }
+  .log-toggle:active,
   .pre-copy:active {
     transform: scale(0.96);
   }
@@ -2817,17 +2590,20 @@ body:is(.ed, [data-active="courses"], [data-active="experiments"]) main .post-li
   .viz.anim .a-line {
     stroke-dashoffset: 0;
   }
-
+  .log.is-collapsed {
+    max-height: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
   header.topbar,
   footer.foot,
   .ar-toc,
   .ar-side-rail,
   .article-foot,
+  .log-toggle,
   .pre-copy,
   .hanchor,
-  .col-foot,
-  .col-back,
-  .col-more {
+  .sec-more {
     display: none !important;
   }
   .ar-main figure,
@@ -3073,13 +2849,9 @@ body.ed {
 .ed-addr input {
   flex: 1;
 }
-/* inside the preview frame: the note's column without the page chrome. The frame is written anew on every change,
-   so nothing in it may play an arrival */
-.column body.ed-preview {
-  padding-top: 24px;
-}
-body.ed-preview :is(.ar-head, .ar-main) > * {
-  animation: none !important;
+/* inside the preview frame: the article column without the page chrome */
+body.ed-preview .ar-page {
+  padding-top: 8px;
 }
 @media (max-width: 760px) {
   .ed-main {

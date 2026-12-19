@@ -1,4 +1,4 @@
-// Site behaviour. Every page works without it; this adds the mobile menu, the light and dark switch,
+// Site behaviour. Every page works without it; this adds the mobile menu, the folding log,
 // and on article pages the contents highlight, copy buttons and image zoom.
 
 (function () {
@@ -27,22 +27,28 @@
     });
   }
 
-  // ---- Light or dark, on the column pages (home and notes). A script in the head sets it before the first paint; the
-  // button in the footer flips it, and the choice is remembered on this device ----
-  $$(".theme-switch").forEach((btn) =>
+  // ---- Folding log: <ul class="log" data-collapse="8"> shows 8 rows and a button for the rest ----
+  $$("ul.log[data-collapse]").forEach((list) => {
+    const keep = Number(list.dataset.collapse);
+    const rows = $$(":scope > li", list);
+    if (!keep || rows.length <= keep + 2) return;
+    const foldedHeight = () => rows[keep].offsetTop - list.offsetTop + 36; // a fading sliver of the next row
+    list.style.maxHeight = foldedHeight() + "px";
+    list.classList.add("is-collapsed");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "log-toggle";
+    btn.setAttribute("aria-expanded", "false");
+    btn.textContent = `Show ${rows.length - keep} earlier entries`;
+    list.after(btn);
     btn.addEventListener("click", () => {
-      const dark = !document.documentElement.classList.contains("dark");
-      let kept = true;
-      try {
-        localStorage.setItem("theme", dark ? "dark" : "light");
-      } catch {
-        kept = false; // private mode: the choice lasts for this page only
-      }
-      // an animated figure reads its colours once, when it starts, so a page with one reloads to draw it again
-      if (kept && $("[data-anim]")) location.reload();
-      else document.documentElement.classList.toggle("dark", dark);
-    })
-  );
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      list.classList.toggle("is-collapsed", !open);
+      list.style.maxHeight = open ? "none" : foldedHeight() + "px";
+      btn.textContent = open ? "Show fewer" : `Show ${rows.length - keep} earlier entries`;
+    });
+  });
 
   // ---- Language: EN / 中文 on bilingual pages; the choice is remembered and applies to lists on other pages too ----
   const root = document.documentElement;
