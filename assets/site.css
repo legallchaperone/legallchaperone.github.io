@@ -1077,6 +1077,29 @@ section.journal#hero {
   }
 }
 
+/* Papers by topic: a heading over a hairline, then the rows. */
+.pub-group {
+  margin-top: 28px;
+}
+.pub-group + .pub-group {
+  margin-top: 48px;
+}
+.pub-topic {
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule-2);
+}
+.pub-topic + .pub-row.is-highlight {
+  margin-top: 12px;
+}
+.pub-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
 /* Publications: teaser left, citation right. The teaser keeps its own shape inside the 16:10 frame. */
 .pub-row {
   display: grid;
