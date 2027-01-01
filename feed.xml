@@ -12,7 +12,7 @@
       <link>https://cwx.world/blog/heuristic-learning/</link>
       <guid>https://cwx.world/blog/heuristic-learning/</guid>
       <pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate>
-      <description>A coding agent writes robot policies in plain Python. It beats a trained VLA, 87.8% to 77.2%, when it can read the simulator, and falls behind when it cannot. Two agents with the same budget score 0 and 95 on the same task.</description>
+      <description>Does Heuristic Learning Solve Contact-Rich Manipulation?</description>
     </item>
     <item>
       <title>Normalizing Flows</title>

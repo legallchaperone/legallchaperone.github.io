@@ -2,8 +2,7 @@
   {
     "title": "I Tested Heuristic Learning on Contact-Rich Manipulation. Now I’m Even More Confused.",
     "date": "2027-01-01",
-    "description": "A coding agent writes robot policies in plain Python. It beats a trained VLA, 87.8% to 77.2%, when it can read the simulator, and falls behind when it cannot. Two agents with the same budget score 0 and 95 on the same task.",
-    "description_zh": "让 coding agent 用纯 Python 写机器人策略：能读仿真器源码时以 87.8% 对 77.2% 超过训练出来的 VLA，读不到时就落后；同一个任务、同样的预算，两个 agent 一个 0 分，一个 95 分。",
+    "description": "Does Heuristic Learning Solve Contact-Rich Manipulation?",
     "file": "2027-01-01-heuristic-learning.md",
     "section": "blog",
     "cover": "/assets/img/posts/heuristic-learning/cover.png",
