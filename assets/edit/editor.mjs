@@ -477,7 +477,7 @@ async function watchDeploy(sha) {
   setStatus(where, "ok");
   ui.status.innerHTML = `${escapeHtml(where)} <a href="${link}" target="_blank" rel="noopener">commit</a>`;
   if (state.entry.draft) return;
-  const page = `/notes/${state.entry.slug || slugOf(state.entry.file)}/`;
+  const page = `/${state.entry.section || "notes"}/${state.entry.slug || slugOf(state.entry.file)}/`;
   for (let i = 0; i < 40; i++) {
     await new Promise((r) => setTimeout(r, 10000));
     let run;

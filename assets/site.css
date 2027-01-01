@@ -1214,11 +1214,11 @@ mark.hl {
 
 /* ---------- 7. Article pages ---------- */
 
-/* Notes and experiments read like a Notion page at high contrast: system type, near-black ink on white, grey fills,
+/* Notes, blog posts and experiments read like a Notion page at high contrast: system type, near-black ink on white, grey fills,
    small corners, and ink instead of blue for every marker (owner, 2026-11-25: Notion plus high contrast for notes
    and experiments). Only tokens change here, so the rules of this file stay shared with the home page, which keeps
    the tokens of section 1. Every text colour below is at least 7:1 on the fill it sits on. */
-body:is([data-active="notes"], [data-active="courses"], [data-active="experiments"]) main {
+body:is([data-active="notes"], [data-active="blog"], [data-active="courses"], [data-active="experiments"]) main {
   --paper-2: #f7f6f3;
   --paper-3: #eeede9;
   --ink: #0d0d0d;
@@ -1274,7 +1274,7 @@ body:is([data-active="notes"], [data-active="courses"], [data-active="experiment
   color: var(--ink);
 }
 /* with ink for an accent, the small links of a list row need a line to read as links */
-body:is([data-active="notes"], [data-active="courses"], [data-active="experiments"]) main .post-links a {
+body:is([data-active="notes"], [data-active="blog"], [data-active="courses"], [data-active="experiments"]) main .post-links a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }

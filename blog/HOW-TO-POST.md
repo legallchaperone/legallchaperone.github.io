@@ -2,7 +2,9 @@
 
 The site is plain static files. Notes and experiments are written in Markdown and turned into pages by one command; the home page is edited by hand.
 
-The writing section is called **Notes** and is served at `/notes/` (owner, 2026-11-25: these are notes, not blog posts yet). Its sources stay in `blog/`, because the writeup engine and the old viewer read them there: Markdown in `blog/posts/`, the manifest in `blog/posts.json`. The address `/blog/` redirects to `/notes/`.
+The writing section is called **Notes** and is served at `/notes/` (owner, 2026-11-25: these are notes, not blog posts yet). Its sources stay in `blog/`, because the writeup engine and the old viewer read them there: Markdown in `blog/posts/`, the manifest in `blog/posts.json`.
+
+**Blog** posts are a separate section, served at `/blog/` (owner, 2027-01-01: a post like the Heuristic Learning one belongs in a blog section, not in the notes). They share the folder, the manifest and every step below with the notes; the entry carries `"section": "blog"`, which puts the page at `/blog/<slug>/` and lists it on `/blog/` and under Blog on the home page. The RSS feed covers both.
 
 Run every command below from the repository root.
 
@@ -43,19 +45,20 @@ The editor needs a fine-grained personal access token that only you hold: this r
 }
 ```
 
-| Field                        | Meaning                                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| `title`                      | Required.                                                                                         |
-| `date`                       | Required, `YYYY-MM-DD`. Posts are listed newest first.                                            |
-| `file`                       | The Markdown file in `blog/posts/`.                                                               |
-| `description`                | Optional but recommended: the one-line summary in the lists.                                      |
-| `slug`                       | Optional. The address is `/notes/<slug>/`; by default the file name without the date and `.md`.   |
-| `links`                      | Optional extra links beside "Read" in the Blog list: `[{ "label": "Code", "url": "https://…" }]`. |
-| `draft`                      | Optional. `true` keeps the post out of the build; it still shows in `npm run dev`.                |
-| `title_zh`, `description_zh` | The Chinese title and summary of a bilingual post (see below).                                    |
-| `cite`                       | Optional. `true` adds a Citation section with a BibTeX entry at the end.                          |
-| `cover`                      | Optional. The picture shown when the link is shared on X and elsewhere (see below).               |
-| `url`                        | Instead of `file`: link to a page built elsewhere. The writeup engine adds its articles this way. |
+| Field                        | Meaning                                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `title`                      | Required.                                                                                                 |
+| `date`                       | Required, `YYYY-MM-DD`. Posts are listed newest first.                                                    |
+| `file`                       | The Markdown file in `blog/posts/`.                                                                       |
+| `description`                | Optional but recommended: the one-line summary in the lists.                                              |
+| `slug`                       | Optional. The address is `/notes/<slug>/`; by default the file name without the date and `.md`.           |
+| `section`                    | Optional. `"blog"` makes it a blog post at `/blog/<slug>/`; without it, it is a note at `/notes/<slug>/`. |
+| `links`                      | Optional extra links beside "Read" in the Blog list: `[{ "label": "Code", "url": "https://…" }]`.         |
+| `draft`                      | Optional. `true` keeps the post out of the build; it still shows in `npm run dev`.                        |
+| `title_zh`, `description_zh` | The Chinese title and summary of a bilingual post (see below).                                            |
+| `cite`                       | Optional. `true` adds a Citation section with a BibTeX entry at the end.                                  |
+| `cover`                      | Optional. The picture shown when the link is shared on X and elsewhere (see below).                       |
+| `url`                        | Instead of `file`: link to a page built elsewhere. The writeup engine adds its articles this way.         |
 
 **The share card.** A shared link shows a picture beside the title and description (the `og:image` and `twitter:card` tags). It is the entry's `cover`, a site path such as `/assets/img/posts/flow-matching/cover.png`; without one, the first PNG, JPEG, WebP or GIF under `/assets/` in the note; without that, `/assets/img/og-default.png`, a card for the whole site. Make a cover 1200 × 630 (1.91 : 1) and under 5 MB: X crops other shapes to that ratio, and it does not show SVGs. X keeps a card for about a week, so a link shared before the cover changed keeps its old card; add `?v=2` to the link to fetch it again (owner, 2026-12-03: a cover field with fallbacks).
 
@@ -77,7 +80,7 @@ git commit -m "feat: Add the flow matching post"
 git push
 ```
 
-`npm run build` writes `notes/<slug>/index.html`, refreshes the lists in `notes/index.html` and `index.html`, and rewrites `feed.xml` and `sitemap.xml`. The generated pages are committed; GitHub Actions only copies files. To check that nothing is stale before a commit, run `npm run build -- --check`.
+`npm run build` writes `notes/<slug>/index.html` or `blog/<slug>/index.html`, refreshes the lists in `notes/index.html`, `blog/index.html` and `index.html`, and rewrites `feed.xml` and `sitemap.xml`. The generated pages are committed; GitHub Actions only copies files. To check that nothing is stale before a commit, run `npm run build -- --check`.
 
 ### Two languages
 

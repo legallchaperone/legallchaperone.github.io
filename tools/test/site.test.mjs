@@ -10,7 +10,7 @@ const manifest = JSON.parse(await readFile(path.join(ROOT, "experiments/experime
 const slug = (e) => e.slug || e.file.replace(/\.md$/, "");
 const { outputs } = await buildSite();
 const page = (e) => outputs.get(`experiments/${slug(e)}/index.html`);
-const elsewhere = ["index.html", "notes/index.html", "sitemap.xml", "feed.xml"];
+const elsewhere = ["index.html", "blog/index.html", "notes/index.html", "sitemap.xml", "feed.xml"];
 
 test("the template is in no built page or list", () => {
   for (const e of manifest.filter((e) => e.template)) {
@@ -54,7 +54,7 @@ test("a section that is off the site is neither deployed nor linked from a publi
 
 test("a note lists the published notes that link to it, and never a draft", async () => {
   const posts = JSON.parse(await readFile(path.join(ROOT, "blog/posts.json"), "utf8")).filter((p) => p.file);
-  const href = (p) => `/notes/${p.slug || p.file.replace(/\.md$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, "")}/`;
+  const href = (p) => `/${p.section || "notes"}/${p.slug || p.file.replace(/\.md$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, "")}/`;
   const linkedFrom = (html) => (/<h2 id="linked-from">[\s\S]*?<\/ul>\s*<\/li>\s*<\/ul>/.exec(html) || [""])[0];
   for (const target of posts.filter((p) => !p.draft)) {
     const html = outputs.get(`${href(target).slice(1)}index.html`);
@@ -67,6 +67,22 @@ test("a note lists the published notes that link to it, and never a draft", asyn
       if (source.draft) assert.ok(!listed, `${href(target)} lists the draft ${href(source)}`);
       else assert.equal(listed, links, `${href(target)} ${links ? "does not list" : "lists"} ${href(source)}`);
     }
+  }
+});
+
+test("a blog post is listed on /blog/ and a note on /notes/, each in its own home page section", async () => {
+  const posts = JSON.parse(await readFile(path.join(ROOT, "blog/posts.json"), "utf8")).filter((p) => p.file && !p.draft);
+  const region = (html, name) => html.split(`<!-- gen:${name} -->`)[1].split(`<!-- /gen:${name} -->`)[0];
+  const home = outputs.get("index.html");
+  for (const p of posts) {
+    const slug = p.slug || p.file.replace(/\.md$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, "");
+    const [dir, other] = p.section === "blog" ? ["blog", "notes"] : ["notes", "blog"];
+    const href = `href="/${dir}/${slug}/"`;
+    assert.ok(outputs.has(`${dir}/${slug}/index.html`), `/${dir}/${slug}/ has no page`);
+    assert.ok(!outputs.has(`${other}/${slug}/index.html`), `${slug} also has a page in /${other}/`);
+    assert.ok(outputs.get(`${dir}/index.html`).includes(href), `/${dir}/ does not list ${slug}`);
+    assert.ok(!outputs.get(`${other}/index.html`).includes(href), `/${other}/ lists ${slug}`);
+    assert.ok(!region(home, dir === "blog" ? "home-posts" : "home-blog").includes(href), `the home page lists ${slug} under ${other}`);
   }
 });
 

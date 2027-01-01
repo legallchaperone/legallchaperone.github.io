@@ -3,13 +3,85 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Notes | Wenxin Chen</title>
-    <!-- The section is now called Notes and lives at /notes/ (owner, 2026-11-25). This address stays as a redirect. -->
-    <link rel="canonical" href="https://cwx.world/notes/" />
-    <meta http-equiv="refresh" content="0; url=/notes/" />
-    <meta name="robots" content="noindex" />
+    <title>Blog | Wenxin Chen</title>
+    <meta name="author" content="Wenxin Chen" />
+    <meta name="description" content="Longer posts on experiments I ran and what I make of them." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Blog | Wenxin Chen" />
+    <meta property="og:url" content="https://cwx.world/blog/" />
+    <meta property="og:image" content="https://cwx.world/assets/img/og-default.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico?v=20260822" sizes="any" />
+    <link rel="icon" href="/assets/img/favicon.png?v=20260822" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+    <link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="Wenxin Chen — Blog and notes" href="/feed.xml" />
+    <link rel="stylesheet" href="/assets/site.css?v=3eebe02b" />
+    <script>
+      try {
+        document.documentElement.dataset.lang = localStorage.getItem("lang") === "zh" ? "zh" : "en";
+      } catch (e) {}
+    </script>
   </head>
-  <body>
-    <p><a href="/notes/">The notes have moved to /notes/.</a></p>
+
+  <!-- The list of posts is written by `npm run build` from the entries of blog/posts.json with "section": "blog". See blog/HOW-TO-POST.md. -->
+  <body data-active="blog">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <!-- gen:header -->
+    <!-- prettier-ignore -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/"><img class="brand-mark" src="/assets/img/favicon.png?v=20260822" alt="" aria-hidden="true" width="24" height="24" />Wenxin Chen</a>
+        <nav class="nav" id="site-nav">
+          <a href="/">Home</a>
+          <a href="/blog/" class="active" aria-current="page">Blog</a>
+          <a href="/notes/">Notes</a>
+          <a href="/assets/pdf/cv.pdf?v=20260923" class="nav-cta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.75h-5a1 1 0 0 0-1 1v10.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-8.5z"/><path d="M9.5 1.75v3h3M6 8.5h4M6 11h4"/></svg><span>CV</span></a>
+        </nav>
+        <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span class="burger" aria-hidden="true"></span></button>
+      </div>
+    </header>
+    <!-- /gen:header -->
+
+    <main>
+      <section class="page-hero">
+        <div class="page" id="main" tabindex="-1">
+          <h1>Blog</h1>
+          <p class="lede">Longer posts on experiments I ran and what I make of them.</p>
+        </div>
+      </section>
+
+      <section class="journal">
+        <div class="page">
+          <h2 class="sr-only">Posts</h2>
+          <!-- gen:blog-list -->
+          <!-- prettier-ignore -->
+          <div class="post-list">
+            <article class="post-row">
+              <div class="post-meta"><span><span lang="en">Jan 1, 2027</span><span lang="zh">2027 年 1 月 1 日</span></span></div>
+              <h3 class="post-title"><a href="/blog/heuristic-learning/">I Tested Heuristic Learning on Contact-Rich Manipulation. Now I’m Even More Confused.</a></h3>
+              <p class="post-desc"><span lang="en">A coding agent writes robot policies in plain Python. It beats a trained VLA, 87.8% to 77.2%, when it can read the simulator, and falls behind when it cannot. Two agents with the same budget score 0 and 95 on the same task.</span><span lang="zh">让 coding agent 用纯 Python 写机器人策略：能读仿真器源码时以 87.8% 对 77.2% 超过训练出来的 VLA，读不到时就落后；同一个任务、同样的预算，两个 agent 一个 0 分，一个 95 分。</span></p>
+              <div class="post-links"><a href="/blog/heuristic-learning/">Read</a></div>
+            </article>
+          </div>
+          <!-- /gen:blog-list -->
+        </div>
+      </section>
+    </main>
+
+    <!-- gen:footer -->
+    <!-- prettier-ignore -->
+    <footer class="foot">
+      <div class="foot-inner">
+        <div>
+          <div class="foot-brand">Wenxin Chen</div>
+          <div class="foot-mail"><a href="mailto:cwx@umich.edu">cwx@umich.edu</a></div>
+        </div>
+        <div class="foot-meta">© 2027 · Design inspired by <a href="https://wenhaochai.com/" target="_blank" rel="noopener">Wenhao Chai</a></div>
+      </div>
+    </footer>
+    <!-- /gen:footer -->
+
+    <script src="/assets/site.js?v=0c5647cc" defer></script>
   </body>
 </html>

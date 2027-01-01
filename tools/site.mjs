@@ -1,9 +1,9 @@
 // The site generator. Markdown posts and experiments become static article pages, and the hand-edited
 // pages (home, blog index, experiments index) get their shared and listed parts refreshed in place.
 //
-//   blog/posts.json + blog/posts/*.md                     →  blog/<slug>/index.html
+//   blog/posts.json + blog/posts/*.md                     →  notes/<slug>/index.html, or blog/<slug>/ for a blog post
 //   experiments/experiments.json + experiments/src/*.md   →  experiments/<slug>/index.html
-//   index.html, blog/index.html, experiments/index.html   →  regions between <!-- gen:x --> and <!-- /gen:x -->
+//   index.html, notes/, blog/ and experiments/index.html  →  regions between <!-- gen:x --> and <!-- /gen:x -->
 //
 // Markdown and maths are rendered by the writeup engine (marked + KaTeX), so run `npm install` in writeup/ once.
 
@@ -45,6 +45,13 @@ const COLLECTIONS = {
   },
 };
 
+// A blog post is an entry of blog/posts.json with "section": "blog". It is written and built like a note, and differs in
+// where it lives and in which list shows it (owner, 2027-01-01: a separate blog section, the post is not a note).
+const BLOG = { dir: "blog", label: "Blog", labelZh: "博客", all: "All posts", allZh: "全部博客" };
+const isBlog = (e) => e.section === "blog";
+/** What an entry's pages are called and where they live. */
+const sectionFor = (e) => (isBlog(e) ? { ...COLLECTIONS[e.kind], ...BLOG } : COLLECTIONS[e.kind]);
+
 /** Pages written by hand whose gen: regions this script fills. */
 // edit/index.html is the notes editor (owner, 2026-11-29); it is listed here only so its stylesheet and script get versions.
 /**
@@ -53,7 +60,7 @@ const COLLECTIONS = {
  * does not copy them; `npm test` checks both. To publish one, take it out of this set and add its folder to the deploy.
  */
 export const OFF_SITE = new Set(["courses", "experiments"]);
-const HAND_PAGES = ["index.html", "notes/index.html", "courses/index.html", "experiments/index.html", "edit/index.html"];
+const HAND_PAGES = ["index.html", "blog/index.html", "notes/index.html", "courses/index.html", "experiments/index.html", "edit/index.html"];
 const GENERATOR = "tools/build.mjs";
 
 const read = (rel) => readFile(path.join(ROOT, rel), "utf8");
@@ -152,6 +159,8 @@ async function loadCollection(key, { drafts }) {
     if (![undefined, false, true, "unlisted"].includes(e.draft)) throw new Error(`${where}: "draft" should be true or "unlisted"`);
     if (e.draft === "unlisted" && key !== "experiments") throw new Error(`${where}: "draft": "unlisted" is for experiments only`);
     if (e.draft === true && !drafts) return;
+    if (e.section !== undefined && !(e.section === "blog" && key === "blog"))
+      throw new Error(`${where}: "section" can only be "blog", in blog/posts.json`);
     if (e.cover !== undefined && !(typeof e.cover === "string" && COVER_RE.test(e.cover) && existsSync(path.join(ROOT, e.cover)))) {
       throw new Error(`${where}: "cover" should be a .png, .jpg, .webp or .gif under /assets/ that exists, like /assets/img/posts/topic/cover.png`);
     }
@@ -166,8 +175,9 @@ async function loadCollection(key, { drafts }) {
       if (["posts", "src", "index"].includes(entry.slug)) throw new Error(`${where}: slug "${entry.slug}" is reserved`);
       if (seen.has(entry.slug)) throw new Error(`${where}: slug "${entry.slug}" is already used by "${seen.get(entry.slug)}"`);
       seen.set(entry.slug, e.title);
-      entry.href = `/${c.dir}/${entry.slug}/`;
-      entry.out = `${c.dir}/${entry.slug}/index.html`;
+      const { dir } = sectionFor(entry);
+      entry.href = `/${dir}/${entry.slug}/`;
+      entry.out = `${dir}/${entry.slug}/index.html`;
       const zh = e.file.replace(/\.md$/, ".zh.md");
       if (existsSync(path.join(ROOT, c.sources, zh))) entry.zhFile = zh;
     } else {
@@ -261,7 +271,7 @@ function citationFor(entry) {
   title        = {${entry.title}},
   author       = {${SITE.citeAuthor}},
   year         = {${year}},
-  howpublished = {${isExp ? "Experiment page" : "Note"}},
+  howpublished = {${isExp ? "Experiment page" : isBlog(entry) ? "Blog post" : "Note"}},
   url          = {${SITE.url}${entry.href}}
 }`;
 }
@@ -291,6 +301,7 @@ const ICON_DOC =
 function headerHtml(active, ctx) {
   const items = [
     ["home", "/", "Home"],
+    ...(ctx.blog.some(isBlog) ? [["blog", "/blog/", "Blog"]] : []),
     ["notes", "/notes/", "Notes"],
     ["courses", "/courses/", "Courses"],
     ...(ctx.experiments.length ? [["experiments", "/experiments/", "Experiments"]] : []),
@@ -334,9 +345,9 @@ const thumbHtml = (e) =>
   `<a class="tile-thumb" href="${e.href}" tabindex="-1" aria-hidden="true">${e.thumb ? `<img src="${escapeHtml(e.thumb)}" alt="" loading="lazy" decoding="async" />` : ""}</a>`;
 const descHtml = (e, indent) => (e.description ? `\n${indent}<p class="post-desc">${text(e, "description")}</p>` : "");
 
-/** Home: the latest posts, two to a row. */
-function homePostsHtml(posts) {
-  if (!posts.length) return `<p class="list-empty">No notes yet.</p>`;
+/** Home: the latest notes or blog posts, two to a row. */
+function homePostsHtml(posts, empty) {
+  if (!posts.length) return `<p class="list-empty">${empty}</p>`;
   const cards = posts.slice(0, 6).map(
     (p) => `  <article class="post-card">
     ${metaHtml(p)}
@@ -369,9 +380,9 @@ ${tiles.join("\n")}
 </section>`;
 }
 
-/** Notes index: one row per note, with Read and any extra links. */
-function postListHtml(posts) {
-  if (!posts.length) return `<p class="list-empty">No notes yet.</p>`;
+/** Notes and blog index: one row per entry, with Read and any extra links. */
+function postListHtml(posts, empty) {
+  if (!posts.length) return `<p class="list-empty">${empty}</p>`;
   const rows = posts.map((p) => {
     const links = [{ label: "Read", url: p.href }, ...(p.links || [])];
     return `  <article class="post-row">
@@ -486,7 +497,7 @@ ${items.join("\n")}
 
 // The head has no byline (owner, 2026-11-29: drop "By Wenxin Chen"; agent, 2026-11-29: experiment pages too, as they share it).
 function articlePage(entry, ctx, body, backlinks) {
-  const c = COLLECTIONS[entry.kind];
+  const c = sectionFor(entry);
   const { toc, bilingual } = body;
   const isExp = entry.kind === "experiments";
   const hasToc = isExp || toc.length >= 3;
@@ -519,7 +530,7 @@ function articlePage(entry, ctx, body, backlinks) {
 <meta property="og:url" content="${canonical}" />
 <meta property="og:image" content="${SITE.url}${escapeHtml(coverOf(entry, body.html))}" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="alternate" type="application/rss+xml" title="${SITE.name} — Notes" href="/feed.xml" />
+<link rel="alternate" type="application/rss+xml" title="${SITE.name} — Blog and notes" href="/feed.xml" />
 <link rel="icon" href="/favicon.ico?v=20260822" sizes="any" />
 <link rel="icon" href="/assets/img/favicon.png?v=20260822" type="image/png" />
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
@@ -611,7 +622,7 @@ async function fileHash(rel) {
 const absolute = (href) => (href.startsWith("/") ? SITE.url + href : href);
 const xml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** RSS for the notes. Dates come from the posts, never from the clock, so an unchanged site builds to the same file. */
+/** RSS for the blog and the notes. Dates come from the posts, never from the clock, so an unchanged site builds to the same file. */
 function feedXml(blog) {
   const stamp = (iso) => new Date(`${iso}T12:00:00Z`).toUTCString();
   const items = blog.slice(0, 30).map(
@@ -625,10 +636,10 @@ function feedXml(blog) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${SITE.name} — Notes</title>
-    <link>${SITE.url}/notes/</link>
+    <title>${SITE.name} — Blog and notes</title>
+    <link>${SITE.url}/</link>
     <atom:link href="${SITE.url}/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>Notes on research, math, and things I'm learning.</description>
+    <description>Blog posts, and notes on research, math, and things I'm learning.</description>
     <language>en-us</language>${blog.length ? `\n    <lastBuildDate>${stamp(blog[0].date)}</lastBuildDate>` : ""}
 ${items.join("\n")}
   </channel>
@@ -644,7 +655,8 @@ function sitemapXml(blog, experiments) {
       .pop();
   const urls = [
     ["/", newest([...blog, ...experiments])],
-    ["/notes/", newest(blog)],
+    ...(blog.some(isBlog) ? [["/blog/", newest(blog.filter(isBlog))]] : []),
+    ["/notes/", newest(blog.filter((e) => !isBlog(e)))],
     ...(OFF_SITE.has("courses") ? [] : [["/courses/"]]),
     ...blog.filter((p) => p.href.startsWith("/")).map((p) => [p.href, p.date]),
     ...(experiments.length
@@ -684,6 +696,8 @@ export async function buildSite({ drafts = false } = {}) {
   const backlinks = collectBacklinks(bodies, { drafts });
   for (const [entry, body] of bodies) outputs.set(entry.out, stampAssets(articlePage(entry, ctx, body, backlinks.get(entry.href)), versions));
 
+  const posts = blog.filter(isBlog);
+  const notes = blog.filter((e) => !isBlog(e));
   for (const rel of HAND_PAGES) {
     if (!existsSync(path.join(ROOT, rel))) continue;
     const page = await read(rel);
@@ -691,9 +705,11 @@ export async function buildSite({ drafts = false } = {}) {
     const regions = {
       header: headerHtml(active, ctx),
       footer: footerHtml(),
-      "home-posts": homePostsHtml(blog),
+      "home-blog": homePostsHtml(posts, "No posts yet."),
+      "home-posts": homePostsHtml(notes, "No notes yet."),
       "home-experiments": homeExperimentsHtml(onSite),
-      "post-list": postListHtml(blog),
+      "blog-list": postListHtml(posts, "No posts yet."),
+      "post-list": postListHtml(notes, "No notes yet."),
       "experiment-list": experimentListHtml(listed),
       // while /experiments/ lists drafts only, search engines are told to leave it alone
       "experiments-robots": listed.length && !experiments.length ? NOINDEX : "",
@@ -707,7 +723,7 @@ export async function buildSite({ drafts = false } = {}) {
 
   // generated article folders on disk that no manifest entry produces any more
   const stale = [];
-  for (const c of Object.values(COLLECTIONS)) {
+  for (const c of [...Object.values(COLLECTIONS), BLOG]) {
     const dir = path.join(ROOT, c.dir);
     if (!existsSync(dir)) continue;
     for (const d of await readdir(dir, { withFileTypes: true })) {
@@ -717,5 +733,9 @@ export async function buildSite({ drafts = false } = {}) {
     }
   }
 
-  return { outputs, stale, counts: { posts: blog.length, experiments: experiments.length, unlisted: listed.length - experiments.length } };
+  return {
+    outputs,
+    stale,
+    counts: { notes: notes.length, posts: posts.length, experiments: experiments.length, unlisted: listed.length - experiments.length },
+  };
 }
