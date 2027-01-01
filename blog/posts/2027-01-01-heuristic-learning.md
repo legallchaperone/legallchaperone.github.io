@@ -190,4 +190,4 @@ For HL a run is one round of agent development; for learning it is one training 
 
 <!-- /fig:tradeoff -->
 
-With few situations, HL is the cheaper side. Past the threshold, learning is. This holds only if learning really covers more for its money: for a model that overfits to one fixed task setting, the threshold may never come. My experiment does not measure how much one run covers on either side.
+The trade-off between the two is a question well worth studying, and finding a way to combine them may also open up many new ideas. Either way, I very much look forward to more discussion and brilliant insights from the community!
