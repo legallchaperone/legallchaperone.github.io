@@ -157,18 +157,19 @@ To add a paper, copy an `<article class="pub-row">` block. Add `is-highlight` to
 
 ## 6. Where things live
 
-| Path                                               | What it is                                                                |
-| -------------------------------------------------- | ------------------------------------------------------------------------- |
-| `assets/site.css`                                  | The whole design: colours, type, every component. Tokens are at the top.  |
-| `assets/site.js`                                   | Mobile menu, contents highlight, copy buttons, image zoom.                |
-| `tools/site.mjs`                                   | The generator: page shell, top bar, footer, lists, article template.      |
-| `assets/charts.mjs`                                | The chart drawing, shared by the build and the page.                      |
-| `assets/anim.mjs`, `assets/anim/`                  | Animated figures: the loader and kit, and one module per note.            |
-| `edit/`, `assets/edit/`, `tools/edit-entry.mjs`    | The notes editor; `assets/edit/preview.mjs` is built, never edited.       |
-| `tools/article.mjs`, `tools/charts.mjs`            | Bilingual assembly, experiment questions and record, charts.              |
-| `experiments/SPEC.md`                              | The rules every experiment page follows, and the data file formats.       |
-| `.claude/skills/writing-style/`                    | The prose rules agents load before writing.                               |
-| `tools/build.mjs`, `tools/dev.mjs`                 | `npm run build` and `npm run dev`.                                        |
-| `blog/posts.json`, `blog/posts/`                   | Blog manifest and Markdown sources.                                       |
-| `experiments/experiments.json`, `experiments/src/` | Experiments manifest and Markdown sources.                                |
-| `writeup/`                                         | The separate engine for diagram-linked articles; see `writeup/README.md`. |
+| Path                                               | What it is                                                                   |
+| -------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `assets/site.css`                                  | The whole design: colours, type, every component. Tokens are at the top.     |
+| `assets/site.js`                                   | Mobile menu, contents highlight, copy buttons, image zoom.                   |
+| `tools/site.mjs`                                   | The generator: page shell, top bar, footer, lists, article template.         |
+| `assets/charts.mjs`                                | The chart drawing, shared by the build and the page.                         |
+| `assets/anim.mjs`, `assets/anim/`                  | Animated figures: the loader and kit, and one module per note.               |
+| `edit/`, `assets/edit/`, `tools/edit-entry.mjs`    | The notes editor; `assets/edit/preview.mjs` is built, never edited.          |
+| `tools/article.mjs`, `tools/charts.mjs`            | Bilingual assembly, experiment questions and record, charts.                 |
+| `tools/figures/`                                   | One script per note that redraws its static figures between `fig:` comments. |
+| `experiments/SPEC.md`                              | The rules every experiment page follows, and the data file formats.          |
+| `.claude/skills/writing-style/`                    | The prose rules agents load before writing.                                  |
+| `tools/build.mjs`, `tools/dev.mjs`                 | `npm run build` and `npm run dev`.                                           |
+| `blog/posts.json`, `blog/posts/`                   | Blog manifest and Markdown sources.                                          |
+| `experiments/experiments.json`, `experiments/src/` | Experiments manifest and Markdown sources.                                   |
+| `writeup/`                                         | The separate engine for diagram-linked articles; see `writeup/README.md`.    |

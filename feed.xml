@@ -6,7 +6,14 @@
     <atom:link href="https://cwx.world/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on research, math, and things I'm learning.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 28 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>I Tested Heuristic Learning on Contact-Rich Manipulation. Now I’m Even More Confused.</title>
+      <link>https://cwx.world/notes/heuristic-learning/</link>
+      <guid>https://cwx.world/notes/heuristic-learning/</guid>
+      <pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate>
+      <description>A coding agent writes robot policies in plain Python. It beats a trained VLA, 87.8% to 77.2%, when it can read the simulator, and falls behind when it cannot. Two agents with the same budget score 0 and 95 on the same task.</description>
+    </item>
     <item>
       <title>Normalizing Flows</title>
       <link>https://cwx.world/notes/normalizing-flows/</link>

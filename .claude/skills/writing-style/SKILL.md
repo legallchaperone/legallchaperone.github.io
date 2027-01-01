@@ -110,5 +110,5 @@ Additions for blog posts and experiment pages on cwx.world. They sit beside the 
 - **No defensive writing in the main text of an experiment page.** State the finding. Seed counts, spreads, failed attempts and caveats that change no conclusion go into a Details fold. See `experiments/SPEC.md`.
 - **Two languages.** New posts and experiment pages are written in English and Chinese (owner, 2026-11-25). Write the English first under the rules above, then the Chinese as natural Chinese, not a word-for-word rendering; keep technical terms that Chinese ML writing leaves in English (token, loss, checkpoint) in English. The two files must have the same headings in the same order.
 - **Titles.** An experiment title names what is measured, never the result. A figure title names what is plotted and does not repeat the axes.
-- **Captions** fit in two lines and say what the figure shows in words.
+- **Captions** fit in two lines and say what the figure shows in words. What a legend or an axis label can say goes there, not in the caption; a schematic's caption is just "A schematic." / "示意图。", with no "not data" (owner, 2027-01-01).
 - **Existing pages are not rewritten** to fit these rules unless the owner asks.
