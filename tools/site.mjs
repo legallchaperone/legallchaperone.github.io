@@ -27,7 +27,7 @@ export const SITE = {
   mark: "/assets/img/favicon.png?v=20260822",
   citeKey: "chen",
   citeAuthor: "Chen, Wenxin",
-  cv: "/assets/pdf/cv.pdf?v=20260923",
+  cv: "/assets/pdf/cv.pdf?v=20270101",
 };
 
 const COLLECTIONS = {
