@@ -37,12 +37,11 @@ export function coverage(fig, kit) {
   const { t, colors } = kit;
   const f = kit.frame({
     title: t("How the two methods cover task space", "两种方法在任务空间里的覆盖"),
-    caption: t("A schematic.", "示意图。"),
     width: 720,
     height: 340,
   });
   const { ctx } = f;
-  // marks are explained in a legend and on the axes, the caption stays short (owner, 2027-01-01)
+  // marks are explained in a legend and on the axes, with no caption (owner, 2027-01-01)
   const legend = document.createElement("div");
   legend.className = "legend";
   const dot = (fill, name) =>

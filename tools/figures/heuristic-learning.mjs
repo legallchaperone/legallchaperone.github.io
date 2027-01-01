@@ -29,16 +29,15 @@ const mean = (v) => (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const r1 = (n) => Math.round(n * 10) / 10;
 
-// Marks are explained in the legend, and a schematic's caption says only that (owner, 2027-01-01: what a legend can say
-// does not go in the caption, and no "not data").
-const SCHEMATIC = { en: "A schematic.", zh: "示意图。" };
+// Marks are explained in the legend, and a schematic has no caption (owner, 2027-01-01: what a legend can say does not go
+// in a caption, and a bare "A schematic." is deleted too).
 const key = (mark, name) =>
   `<span class="li"><svg style="width:16px;height:16px;min-width:0;flex:none" viewBox="0 0 16 16" aria-hidden="true">${mark}</svg>${name}</span>`;
 
 /** A figure in the site's chart frame. `data` lets the page redraw it with values on hover. */
 function figure({ title, legend = "", svg, caption, data }) {
   const script = data ? `\n<script type="application/json" class="viz-data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>` : "";
-  return `<figure class="viz">\n<h4>${title}</h4>${legend ? `\n<div class="legend">${legend}</div>` : ""}\n<div class="viz-scroll">${svg}</div>\n<figcaption>${caption}</figcaption>${script}\n</figure>`;
+  return `<figure class="viz">\n<h4>${title}</h4>${legend ? `\n<div class="legend">${legend}</div>` : ""}\n<div class="viz-scroll">${svg}</div>${caption ? `\n<figcaption>${caption}</figcaption>` : ""}${script}\n</figure>`;
 }
 
 function scores(conditions, caption) {
@@ -230,7 +229,6 @@ function plane(t, lang) {
       key(`<circle cx="8" cy="8" r="3.2" fill="var(--ch-s1)"/>`, t({ en: "A situation the policy handles", zh: "policy 能处理的一种情况" })) +
       key(`<circle cx="8" cy="8" r="8" fill="var(--ch-s1)" opacity=".25"/>`, t({ en: "What it covers", zh: "覆盖范围" })),
     svg: `<svg viewBox="0 0 760 262" role="img" aria-label="${t({ en: "Schematic of policies covering a plane", zh: "policy 覆盖平面的示意图" })}">${panel(0, 1)}${panel(1, 2)}${panel(2, 7)}</svg>`,
-    caption: t(SCHEMATIC),
   });
 }
 
@@ -268,7 +266,6 @@ function tradeoff(t) {
       li("var(--ch-ref)", t({ en: "Learning: costly runs, each covering a lot", zh: "Learning：单次昂贵，覆盖多" })) +
       key(`<path d="M1 14H8V3H15" fill="none" stroke="var(--ink-3)" stroke-width="2"/>`, t({ en: "One more run", zh: "多开发或训练一次" })),
     svg,
-    caption: t(SCHEMATIC),
   });
 }
 
